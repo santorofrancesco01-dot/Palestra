@@ -3033,8 +3033,16 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
       h += '</div>' + (delAsk === sc.id ? '<p class="meta">Elimini questa scheda? I dati già registrati non vengono cancellati.</p>' : '') +
         (asg && asg.sc === sc.id ? asgForm(sc) : '') + '</div>';
     });
-    var hid = SCH_BUILTIN.filter(function (b) { var x = state.cfg['hid_' + b.id]; return x && x.del; });
-    if (hid.length) h += '<div class="panel stack" style="gap:8px"><h3>Schede eliminate</h3>' + hid.map(function (b) { return '<div class="row"><span>' + esc(b.name) + '</span><button class="mini" type="button" data-act="unhide:' + b.id + '">Ripristina</button></div>'; }).join('') + '</div>';
+    var hid = SCH_BUILTIN.filter(function (b) { var x = state.cfg['hid_' + b.id]; return x && x.del && !x.gone; }).map(function (b) { return { id: b.id, name: b.name }; });
+    Object.keys(state.cfg).forEach(function (k) {
+      var c = state.cfg[k];
+      if (k.indexOf('sc_') === 0 && c && c.del && !c.gone && c.sessions) hid.push({ id: k.slice(3), name: c.name || 'Scheda senza nome' });
+    });
+    if (hid.length) h += '<div class="panel stack" style="gap:8px"><h3>Schede eliminate</h3>' + hid.map(function (b) {
+      return '<div class="row"><span>' + esc(b.name) + '</span>' + (delAsk === 'p:' + b.id
+        ? '<button class="mini danger" type="button" data-act="purgeyes:' + b.id + '">Sì, elimina per sempre</button><button class="mini" type="button" data-act="delno:x">No</button>'
+        : '<button class="mini" type="button" data-act="unhide:' + b.id + '">Ripristina</button><button class="mini danger" type="button" data-act="purge:' + b.id + '">Elimina definitivamente</button>') + '</div>';
+    }).join('') + '</div>';
     return h + '<button class="btn" type="button" data-act="new:x">+ Nuova scheda</button></div>';
   }
 
@@ -3517,7 +3525,14 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
     if (act === 'edit') { loadB(schedaById(id), false); location.hash = '#nuova'; return; }
     if (act === 'del') { delAsk = id; return render(); }
     if (act === 'delno') { delAsk = null; return render(); }
-    if (act === 'unhide') { var hx = state.cfg['hid_' + id]; if (hx) { hx.del = false; hx.u = Date.now(); } flash = 'Scheda ripristinata.'; save(); rebuild(); return render(); }
+    if (act === 'purge') { delAsk = 'p:' + id; return render(); }
+    if (act === 'purgeyes') {
+      var pk = SCH_BUILTIN.some(function (b) { return b.id === id; }) ? 'hid_' + id : 'sc_' + id, pc = state.cfg[pk];
+      if (pc) state.cfg[pk] = { del: true, gone: true, u: Date.now() };
+      delAsk = null; flash = 'Scheda eliminata per sempre. I dati registrati sono rimasti.';
+      save(); rebuild(); return render();
+    }
+    if (act === 'unhide') { var hx = state.cfg['hid_' + id] || state.cfg['sc_' + id]; if (hx) { hx.del = false; hx.u = Date.now(); } flash = 'Scheda ripristinata.'; save(); rebuild(); return render(); }
     if (act === 'delyes') {
       var bi = SCH_BUILTIN.filter(function (b) { return b.id === id; })[0], c = bi ? (state.cfg['hid_' + id] = state.cfg['hid_' + id] || {}) : state.cfg['sc_' + id];
       if (c) { c.del = true; c.u = Date.now(); }
