@@ -24,15 +24,26 @@ jobs:
         run: gradle assembleDebug --no-daemon
       - name: Rinomina APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk scheda-allenamento.apk
+      - name: Versione personale (app diversa, si installa accanto all'altra)
+        run: |
+          cp personal/index.html android/app/src/main/assets/index.html
+          sed -i "s/it.palestra.scheda'/it.palestra.francesco'/g" android/app/build.gradle
+          sed -i 's/Scheda Allenamento/La mia scheda/' android/app/src/main/AndroidManifest.xml
+          cd android && gradle assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../la-mia-scheda.apk
       - uses: actions/upload-artifact@v4
         with:
           name: scheda-allenamento-apk
-          path: scheda-allenamento.apk
+          path: |
+            scheda-allenamento.apk
+            la-mia-scheda.apk
       - name: Pubblica APK nella release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-latest
           name: Scheda Allenamento (APK)
           body: Scarica scheda-allenamento.apk e aprilo dal telefono Android.
-          files: scheda-allenamento.apk
+          files: |
+            scheda-allenamento.apk
+            la-mia-scheda.apk
           make_latest: true
