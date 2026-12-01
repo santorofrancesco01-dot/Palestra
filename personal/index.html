@@ -234,6 +234,18 @@ select{min-height:44px;border:1px solid var(--line);border-radius:10px;backgroun
 .cd.out{border:0;background:transparent;cursor:default}
 .cd.td{border-color:var(--accent)}
 .cd.sel{background:var(--ink);color:var(--bg)}
+.wk{display:flex;flex-direction:column;gap:6px}
+.wkrow{display:flex;align-items:center;gap:10px;min-height:56px;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:8px 12px;font:inherit;cursor:pointer}
+.wkrow.td{border-color:var(--accent)}.wkrow.sel{background:var(--soft)}
+.wkd{width:3.4rem;flex:none}.wkd b{display:block;font-size:.8125rem;text-transform:uppercase;letter-spacing:.04em}
+.chips{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}
+.chip{padding:3px 9px;border-radius:999px;font-size:.8125rem;font-weight:600;border:1px solid var(--line)}
+.chip.s{background:var(--ink);color:var(--bg);border-color:var(--ink)}.chip.q{color:var(--muted);font-weight:500}.chip.e{background:var(--soft)}.chip.e.g{background:var(--bad);color:#fff;border-color:var(--bad)}.chip.ok{background:var(--good);color:var(--on-good);border-color:var(--good)}
+.daysheet{border:1px solid var(--line);border-radius:12px;padding:12px;margin:-2px 0 4px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
+.daysheet .lab{margin:0;font:700 .8125rem var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.segs{display:flex;flex-wrap:wrap;gap:8px}
+.seg{min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:600 .9375rem var(--body);cursor:pointer}
+.seg[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .dn{font:700 .9375rem/1 var(--body)}
 .dm{display:flex;gap:2px;flex-wrap:wrap;justify-content:center;margin-top:3px}
 .m{font:700 .625rem/1 var(--body);font-style:normal;padding:2px 3px;border-radius:4px;background:var(--accent);color:var(--on-accent)}
@@ -431,16 +443,16 @@ window.addEventListener("error",function(e){var v=document.getElementById("view"
           ex: ['cmj', 'broad', 'skater', 'sprint', 'hip', 'rope', 'calf', 'mob', 'bike'],
           note: 'Qui conta la qualità: ferma le serie appena perdi velocità o altezza e recupera bene tra uno scatto e l’altro.' }
       ] },
-    { id: 'obiettivo', builtin: true, name: 'Piano 12 mesi · Fase 1', lead: 'Schiacciare in partita e avere un fisico atletico e definito. Fase 1 di 4 settimane (tecnica e base, la quarta è più leggera). Lunedì forza gambe, giovedì parte alta, sabato esplosività.',
+    { id: 'obiettivo', builtin: true, name: 'Piano 12 mesi · Fase 1', lead: 'Schiacciare in partita e avere un fisico atletico e definito. Fase 1 di 4 settimane (tecnica e base, la quarta è più leggera). Tre sedute a settimana: forza gambe, parte alta ed esplosività.',
       sessions: [
         { k: 'o1', letter: 'A', title: 'Forza gambe', wd: [1], mins: '85-95 minuti', warm: 'jump',
           ex: ['mob', 'box', { id: 'squat', n: 4, lo: 6, top: 6, rs: 120 }, { id: 'rdl', n: 3, lo: 8, top: 8, rs: 120 }, { id: 'bulg', n: 3, lo: 6, top: 8, rs: 90 }, { id: 'legcurl', n: 3, lo: 10, top: 10, rs: 75 },
                { id: 'hip', n: 3, lo: 8, top: 8, rs: 90 }, { id: 'legext', n: 3, lo: 12, top: 12, rs: 60, bk: 2 }, { id: 'calf', n: 2, lo: 10, top: 10, rs: 60 }, 'plank', 'pallof'],
-          note: 'Salti per primi, da fresco. Poi i carichi più pesanti, infine le macchine. Squat: all’inizio goblet squat per imparare. Lascia sempre 2 ripetizioni in canna. Lunedì: a due giorni dalla squadra.' },
+          note: 'Salti per primi, da fresco. Poi i carichi più pesanti, infine le macchine. Squat: all’inizio goblet squat per imparare. Lascia sempre 2 ripetizioni in canna. Evita di farla il giorno prima della partita.' },
         { k: 'o2', letter: 'B', title: 'Parte alta e fisico', wd: [4], mins: '75-85 minuti', warm: 'upper',
           ex: [{ id: 'bench', n: 4, lo: 6, top: 8, rs: 90 }, { id: 'lat', n: 4, lo: 8, top: 8, rs: 90 }, { id: 'incl', n: 3, lo: 10, top: 10, rs: 75 }, { id: 'shp', n: 3, lo: 8, top: 10, rs: 75 }, { id: 'pulley', n: 3, lo: 10, top: 10, rs: 75 },
                { id: 'face', n: 3, lo: 12, top: 15, rs: 60 }, { id: 'lateral', n: 3, lo: 12, top: 12, rs: 60 }, { id: 'l_curl-con-manubri', n: 2, lo: 10, top: 12, rs: 60 }, { id: 'l_pushdown-al-cavo', n: 2, lo: 10, top: 12, rs: 60 }, 'crunch', 'mob'],
-          note: 'Niente gambe pesanti: il giorno dopo c’è la partita. Parti dai multiarticolari. Lascia 2 ripetizioni in canna nelle serie principali.' },
+          note: 'Niente gambe pesanti: è la seduta giusta il giorno prima della partita. Parti dai multiarticolari. Lascia 2 ripetizioni in canna nelle serie principali.' },
         { k: 'o3', letter: 'C', title: 'Esplosività e velocità', wd: [6], mins: '70-80 minuti', warm: 'jump',
           ex: ['cmj', 'broad', 'skater', 'sprint', { id: 'l_leg-press', n: 3, lo: 4, top: 5, rs: 120 }, { id: 'pulley', n: 3, lo: 8, top: 8, rs: 90 }, { id: 'calf', n: 3, lo: 12, top: 12, rs: 60 }, 'mob'],
           note: 'Qui conta la qualità: ti fermi appena l’altezza o la velocità calano. Recupera 2-3 minuti tra i salti. Squat veloce con peso leggero, non a cedimento.' }
@@ -1493,7 +1505,9 @@ S('Crunch classico', ['Sdraiati sulla schiena su un tappetino, con le ginocchia 
   var DAYN = ['Domenica', 'Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato'];
   var DAYS = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
   var WD_ORDER = [1, 2, 3, 4, 5, 6, 0];
-  var EVT = { game: 'Partita', team: 'Allenamento di squadra', note: 'Nota' };
+  var EVT = { game: 'Partita', team: 'Squadra', note: 'Nota' };
+  var EVLIST = [['team', 'Squadra'], ['game', 'Partita']];
+  var EVMARK = { game: 'P', team: 'S', note: '•' };
 
   function slug(s) {
     return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
@@ -2250,6 +2264,7 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
     });
     rebuildTabs();
     applySeeds();
+    applySeeds2();
   }
   /* una tantum: allenamento già fatto prima di avere la scheda nell'app + inizio del nuovo piano */
   function applySeeds() {
@@ -2269,6 +2284,17 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
     c.rules.sort(function (a, b) { return a.from < b.from ? -1 : a.from > b.from ? 1 : 0; });
     c.u = Date.now();
     state.cfg.seed_m2d1 = { done: true, u: Date.now() };
+    save();
+  }
+  function applySeeds2() {
+    if (!state.cfg || (state.cfg.seed_cal2 && state.cfg.seed_cal2.done)) return;
+    var c = state.cfg.cal && state.cfg.cal.rules ? state.cfg.cal : (state.cfg.cal = Object.assign(defaultCal(), { u: Date.now() }));
+    c.rules = c.rules.filter(function (r) { return r.from !== '2026-12-02' && r.from !== '2026-11-30'; });
+    c.rules.push({ from: '2026-11-30', sc: 'obiettivo', map: { '1': 'o2', '5': 'o1', '0': 'o3' } });
+    c.rules.sort(function (a, b) { return a.from < b.from ? -1 : a.from > b.from ? 1 : 0; });
+    c.fixed = { '2': 'team', '4': 'game' };
+    c.u = Date.now();
+    state.cfg.seed_cal2 = { done: true, u: Date.now() };
     save();
   }
 
@@ -2602,7 +2628,7 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
   }
 
   /* ---------- stato dell'interfaccia (non salvato) ---------- */
-  var logDate = null, keepLog = false, calM = null, calSel = null, asg = null, B = null, libG = 'gambe', libQ = '', libL = '', libN = 12, openEx = {}, draft = {}, warmOn = {}, delAsk = null, flash = '';
+  var flashCal = '', logDate = null, keepLog = false, calM = null, calW = null, calSel = null, asg = null, B = null, libG = 'gambe', libQ = '', libL = '', libN = 12, openEx = {}, draft = {}, warmOn = {}, delAsk = null, flash = '';
   var MUTE_KEY = LS + '-mute', BK_KEY = LS + '-bk';
   function lget(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lset(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
@@ -2629,7 +2655,7 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
       if (isT) tags += '<span class="tag">Oggi</span>';
       if (dm[t]) tags += '<span class="tag ok">Fatta</span>';
       if (ev) tags += '<span class="tag ev">' + EVT[ev.t] + '</span>';
-      var title = p.s ? '<a href="#scheda-' + p.s + '">' + esc(SESS[p.s].title) + '</a>' : '<b>' + (p.rest ? 'Riposo' : 'Libero') + '</b>';
+      var title = p.s ? '<a href="#scheda-' + p.s + '">' + esc(SESS[p.s].title) + '</a>' : '<b>' + 'Riposo' + '</b>';
       var sub = p.s ? esc(SESS[p.s].mins) : (ev && ev.n ? esc(ev.n) : 'Recupero e mobilità leggera');
       h += '<li' + (isT ? ' data-today="true"' : '') + '><span class="day">' + DAYS[wdOf(t)] + '</span><span>' + title + tags + '<small>' + sub + '</small></span></li>';
     }
@@ -2690,11 +2716,10 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
   }
 
   /* ---------- CALENDARIO ---------- */
-  function calView() {
-    var today = todayStr(), m = calM || today.slice(0, 7), y = parseInt(m.slice(0, 4), 10), mo = parseInt(m.slice(5, 7), 10) - 1;
-    if (!calSel) calSel = today;
-    var first = new Date(y, mo, 1, 12), off = (first.getDay() + 6) % 7, dim = new Date(y, mo + 1, 0).getDate(), dm = {}, cells = '', i;
-    sessionDays().forEach(function (o) { dm[o.t] = 1; });
+  function evLabel(k) { return EVT[k] || 'Impegno'; }
+  function monthGrid(today, dm) {
+    var m = calM || today.slice(0, 7), y = parseInt(m.slice(0, 4), 10), mo = parseInt(m.slice(5, 7), 10) - 1;
+    var first = new Date(y, mo, 1, 12), off = (first.getDay() + 6) % 7, dim = new Date(y, mo + 1, 0).getDate(), cells = '', i;
     var anyLog = {};
     Object.keys(state.ex).forEach(function (id) { (state.ex[id] || []).forEach(function (e) { if (Object.keys(e.sets).length) anyLog[e.t] = 1; }); });
     for (i = 0; i < off; i++) cells += '<span class="cd out" aria-hidden="true"></span>';
@@ -2702,55 +2727,73 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
       var t = y + '-' + pad(mo + 1) + '-' + pad(d), p = planFor(t), ev = eventFor(t), marks = '', desc = '';
       if (p.s) { marks += '<i class="m s' + (p.moved ? ' mv' : '') + '">' + esc(SESS[p.s].letter) + '</i>'; desc += ', ' + SESS[p.s].title; }
       else if (p.rest) desc += ', riposo';
-      if (ev) { marks += '<i class="m ' + (ev.t === 'game' ? 'g' : ev.t === 'team' ? 't' : 'n') + '">' + (ev.t === 'game' ? 'P' : ev.t === 'team' ? 'S' : '•') + '</i>'; desc += ', ' + EVT[ev.t]; }
+      if (ev) { marks += '<i class="m ' + (ev.t === 'game' ? 'g' : ev.t === 'team' ? 't' : 'n') + '">' + (EVMARK[ev.t] || '•') + '</i>'; desc += ', ' + evLabel(ev.t); }
       if (dm[t] || (anyLog[t] && t <= today)) { marks += '<i class="m ok">✓</i>'; desc += ', allenamento fatto'; }
       cells += '<button type="button" class="cd' + (t === today ? ' td' : '') + (t === calSel ? ' sel' : '') + '" data-day="' + t + '" aria-label="' + DAYN[wdOf(t)] + ' ' + d + desc + '"><span class="dn">' + d + '</span><span class="dm">' + marks + '</span></button>';
     }
     var title = new Date(y, mo, 1, 12).toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
-    var head = '<div class="calh"><button type="button" class="mini" data-act="calm:-1" aria-label="Mese precedente">‹</button><h3>' + title + '</h3>' +
-      '<button type="button" class="mini" data-act="calm:1" aria-label="Mese successivo">›</button></div>';
     var wh = WD_ORDER.map(function (x) { return '<span class="cw">' + DAYS[x] + '</span>'; }).join('');
-    var h = '<h2>Calendario</h2><p class="sub">Tocca un giorno per cambiare la seduta o segnare partita e allenamento di squadra.</p><div class="stack">' +
-      '<div class="panel">' + head + '<div class="cal">' + wh + cells + '</div>' +
-      '<p class="meta" style="margin-top:8px">Lettera = seduta · P partita · S squadra · ✓ fatto</p></div>' + dayPanel(calSel, dm);
-    var c = calGet(), fx = '';
+    return '<div class="calh"><button type="button" class="mini" data-act="calm:-1" aria-label="Mese precedente">‹</button><h3>' + title + '</h3>' +
+      '<button type="button" class="mini" data-act="calm:1" aria-label="Mese successivo">›</button></div><div class="cal">' + wh + cells + '</div>' +
+      '<p class="meta" style="margin-top:8px">Lettera = seduta · ' + Object.keys(EVMARK).filter(function (k) { return k !== 'note'; }).map(function (k) { return EVMARK[k] + ' ' + evLabel(k).toLowerCase(); }).join(' · ') + ' · ✓ fatto</p>';
+  }
+  function mondayOf(t) { var w = wdOf(t); return addDays(t, w === 0 ? -6 : 1 - w); }
+  function calView() {
+    var today = todayStr(), dm = {};
+    sessionDays().forEach(function (o) { dm[o.t] = 1; });
+    if (!calSel) calSel = today;
+    var mon = calW || mondayOf(calSel), c = calGet(), doneMark = c.dn || {}, rows = '', i;
+    var anyLog = {};
+    Object.keys(state.ex).forEach(function (id) { (state.ex[id] || []).forEach(function (e) { if (Object.keys(e.sets).length) anyLog[e.t] = 1; }); });
+    for (i = 0; i < 7; i++) {
+      var t = addDays(mon, i), p = planFor(t), ev = eventFor(t), ch = '', nt = c.nt && c.nt[t];
+      if (p.s) ch += '<span class="chip s">' + esc(SESS[p.s].letter) + ' · ' + esc(SESS[p.s].title) + '</span>';
+      else ch += '<span class="chip q">' + 'Riposo' + '</span>';
+      if (ev) ch += '<span class="chip e ' + (ev.t === 'game' ? 'g' : '') + '">' + esc(evLabel(ev.t)) + (ev.n ? ': ' + esc(ev.n) : '') + '</span>';
+      if (nt) ch += '<span class="chip q">' + esc(nt) + '</span>';
+      if (dm[t] || (anyLog[t] && t <= today) || (doneMark[t] && doneMark[t].s)) ch += '<span class="chip ok">✓ Fatto</span>';
+      rows += '<button type="button" class="wkrow' + (t === today ? ' td' : '') + (t === calSel ? ' sel' : '') + '" data-day="' + t + '" aria-expanded="' + (t === calSel) + '">' +
+        '<span class="wkd"><b>' + DAYS[wdOf(t)] + '</b> ' + t.slice(8) + '</span><span class="chips">' + ch + '</span></button>';
+      if (t === calSel) rows += daySheet(t, dm);
+    }
+    var a = dateLabel(mon), b2 = dateLabel(addDays(mon, 6));
+    var head = '<div class="calh"><button type="button" class="mini" data-act="calw:-1" aria-label="Settimana precedente">‹</button><h3>' + (mon === mondayOf(today) ? 'Questa settimana' : a + ' – ' + b2) + '</h3>' +
+      '<button type="button" class="mini" data-act="calw:1" aria-label="Settimana successiva">›</button></div>';
+    var fx = '';
     WD_ORDER.forEach(function (w) {
       var v = c.fixed && c.fixed[String(w)] || '';
-      fx += '<label>' + DAYN[w] + '<select name="w' + w + '"><option value="">Niente</option><option value="team"' + (v === 'team' ? ' selected' : '') + '>Squadra</option><option value="game"' + (v === 'game' ? ' selected' : '') + '>Partita</option></select></label>';
+      fx += '<label>' + DAYN[w] + '<select name="w' + w + '"><option value="">Niente</option>' + EVLIST.map(function (q) { return '<option value="' + q[0] + '"' + (v === q[0] ? ' selected' : '') + '>' + q[1] + '</option>'; }).join('') + '</select></label>';
     });
-    h += '<div class="panel stack" style="gap:10px"><h3>Impegni settimanali</h3><p class="meta">Si ripetono ogni settimana. Usali per l’allenamento di squadra e la partita.</p>' +
-      '<form data-cal="fixed" class="log">' + fx + '<button class="btn" type="submit">Salva</button></form></div></div>';
-    return h;
+    return '<h2>Calendario</h2><p class="sub">Tocca un giorno: scegli la seduta e l’impegno con un tocco. Si salva da solo.</p><div class="stack">' +
+      '<div class="panel stack" style="gap:8px">' + head + '<div class="wk">' + rows + '</div>' +
+      '<button type="button" class="btn alt" data-act="dcopy:x">Ripeti questa settimana ogni settimana</button>' +
+      (flashCal ? '<p class="note-g">' + esc(flashCal) + '</p>' : '') + '</div>' +
+      '<details class="warm"><summary>Vedi il mese</summary><div style="padding-bottom:12px">' + monthGrid(today, dm) + '</div></details>' +
+      '<details class="warm"><summary>Impegni che si ripetono ogni settimana</summary><div class="stack" style="gap:10px;padding-bottom:12px"><p class="meta">Per esempio la squadra sempre lo stesso giorno. Poi puoi cambiare un singolo giorno qui sopra.</p>' +
+      '<form data-cal="fixed" class="log">' + fx + '<button class="btn" type="submit">Salva</button></form></div></details></div>';
   }
 
-  function dayPanel(t, dm) {
-    var today = todayStr(), p = planFor(t), ev = eventFor(t), c = calGet(), o = c.ov && c.ov[t], e0 = c.ev && c.ev[t], sc = p.sc && schedaById(p.sc);
-    var h = '<div class="panel stack" style="gap:10px"><p class="eyebrow">' + DAYN[wdOf(t)] + ' ' + dateLabel(t) + (t === today ? ' · oggi' : '') + '</p>';
-    if (p.s) h += '<h3>' + esc(SESS[p.s].letter) + ' · ' + esc(SESS[p.s].title) + '</h3><p class="meta">' + esc(sc ? sc.name : '') + (p.moved ? ' · spostata' : '') + '</p>';
-    else h += '<h3>' + (p.rest ? 'Riposo' : 'Nessuna seduta') + '</h3>';
-    if (ev) h += '<p><span class="tag ev" style="margin:0">' + EVT[ev.t] + '</span>' + (ev.n ? ' ' + esc(ev.n) : '') + '</p>';
-    if (dm[t]) h += '<p class="note-g">Allenamento fatto.</p>';
-    if (p.s && t === today) h += '<a class="btn" href="#scheda-' + p.s + '">Apri la seduta</a>';
-    if (t <= today) {
-      var dn0 = c.dn && c.dn[t] && c.dn[t].s ? c.dn[t].s : '', so = '';
-      allSchede().forEach(function (sc2) {
-        so += '<optgroup label="' + esc(sc2.name) + '">' + sc2.sessions.map(function (q) { var sel = (dn0 ? dn0 === q.k : p.s === q.k); return '<option value="' + q.k + '"' + (sel ? ' selected' : '') + '>' + esc((SESS[q.k] ? SESS[q.k].letter + ' · ' : '') + (q.title || '')) + '</option>'; }).join('') + '</optgroup>';
-      });
-      h += '<form data-cal="done" data-t="' + t + '" class="log"><p class="meta" style="flex:1 1 100%">Hai fatto un allenamento ' + (t === today ? 'oggi' : 'questo giorno') + '?</p><label>Seduta<select name="s">' + so + '</select></label>' +
-        '<button class="btn" type="submit" name="a" value="detail">Registra serie e pesi</button><button class="btn alt" type="submit" name="a" value="mark">Segna solo come fatto</button>' +
-        (dn0 ? '<button class="btn alt" type="submit" name="a" value="unmark">Togli il segno</button>' : '') + '</form>';
-    }
-    var opts = '<option value="">Come da piano</option><option value="rest"' + (o && o.s === 'rest' ? ' selected' : '') + '>Riposo</option>';
-    allSchede().forEach(function (s) {
-      opts += '<optgroup label="' + esc(s.name) + '">' + s.sessions.map(function (q) { return '<option value="' + q.k + '"' + (o && o.s === q.k ? ' selected' : '') + '>' + esc((SESS[q.k] ? SESS[q.k].letter + ' · ' : '') + (q.title || '')) + '</option>'; }).join('') + '</optgroup>';
+  function daySheet(t, dm) {
+    var today = todayStr(), p = planFor(t), ev = eventFor(t), c = calGet(), o = c.ov && c.ov[t], sc = schedaById(p.sc) || schedaById(activeSc());
+    var cur = p.s || '', evk = ev ? ev.t : '', h = '<div class="daysheet">';
+    h += '<p class="lab">Palestra</p><div class="segs">';
+    if (sc) sc.sessions.forEach(function (q) {
+      h += '<button type="button" class="seg" data-act="dses:' + q.k + '" aria-pressed="' + (cur === q.k) + '">' + esc((SESS[q.k] ? SESS[q.k].letter + ' · ' : '') + (q.title || '')) + '</button>';
     });
-    var ev0 = e0 && e0.t !== 'auto' ? e0.t : '';
-    h += '<form data-cal="day" data-t="' + t + '" class="log"><label>Seduta<select name="s">' + opts + '</select></label>' +
-      '<label>Impegno<select name="e"><option value="">Come da piano</option><option value="off"' + (ev0 === 'off' ? ' selected' : '') + '>Nessuno</option><option value="game"' + (ev0 === 'game' ? ' selected' : '') + '>Partita</option>' +
-      '<option value="team"' + (ev0 === 'team' ? ' selected' : '') + '>Allenamento di squadra</option><option value="note"' + (ev0 === 'note' ? ' selected' : '') + '>Nota</option></select></label>' +
-      '<label style="flex:1 1 100%">Nota (facoltativa)<input name="n" type="text" maxlength="60" autocomplete="off" value="' + esc(e0 && e0.n || '') + '"></label>' +
-      '<button class="btn" type="submit">Salva il giorno</button></form></div>';
-    return h;
+    h += '<button type="button" class="seg" data-act="dses:rest" aria-pressed="' + (!cur) + '">Riposo</button></div>';
+    h += '<p class="lab">Impegno</p><div class="segs"><button type="button" class="seg" data-act="dev:off" aria-pressed="' + (!evk) + '">Niente</button>' +
+      EVLIST.map(function (q) { return '<button type="button" class="seg" data-act="dev:' + q[0] + '" aria-pressed="' + (evk === q[0]) + '">' + q[1] + '</button>'; }).join('') + '</div>';
+    var nt = c.nt && c.nt[t] || '';
+    h += '<form data-cal="dnote" data-t="' + t + '" class="log"><label style="flex:1 1 100%">Nota (facoltativa)<input name="n" type="text" maxlength="60" autocomplete="off" value="' + esc(nt) + '"></label><button class="btn alt" type="submit">Salva nota</button></form>';
+    if (cur && t <= today) {
+      var marked = c.dn && c.dn[t] && c.dn[t].s;
+      h += '<p class="lab">Allenamento ' + (t === today ? 'di oggi' : 'di questo giorno') + '</p><div class="segs"><button type="button" class="btn" data-act="ddet:' + cur + '">Registra serie e pesi</button>' +
+        (dm[t] ? '' : '<button type="button" class="btn alt" data-act="dmark:' + cur + '">Segna solo come fatto</button>') + (marked ? '<button type="button" class="btn alt" data-act="dunmark:' + cur + '">Togli il segno</button>' : '') + '</div>';
+    } else if (cur && t > today) {
+      h += '<p class="meta">Quando arriva il giorno potrai registrare serie e pesi.</p>';
+    }
+    if (o || (c.ev && c.ev[t])) h += '<button type="button" class="mini" data-act="dreset:x">Torna al piano normale</button>';
+    return h + '</div>';
   }
 
   /* ---------- SEDUTA ---------- */
@@ -3076,7 +3119,7 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
         return '<option value="' + s.k + '"' + (asg.map[d] === s.k ? ' selected' : '') + '>' + esc((s.letter || String.fromCharCode(65 + i)) + ' · ' + (s.title || '')) + '</option>';
       }).join('');
       var fx = calGet().fixed && calGet().fixed[String(d)];
-      return '<label>' + DAYN[d] + (fx ? ' (' + (fx === 'game' ? 'partita' : 'squadra') + ')' : '') + '<select name="d' + d + '">' + opts + '</select></label>';
+      return '<label>' + DAYN[d] + (fx ? ' (' + (EVT[fx] || 'impegno').toLowerCase() + ')' : '') + '<select name="d' + d + '">' + opts + '</select></label>';
     }).join('');
     return '<form data-cal="asg" data-sc="' + sc.id + '" class="log asg"><p class="meta" style="flex:1 1 100%">Scegli che seduta fare in ogni giorno e da quando usare questa scheda. I giorni passati non cambiano.</p>' + rows +
       '<label style="flex:1 1 100%">Da quando<input name="from" type="date" value="' + esc(asg.from) + '"></label>' +
@@ -3574,6 +3617,31 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
     if (act === 'wtimer') return startRest(parseInt(id, 10), 'Riscaldamento');
     if (act === 'mute') { lset(MUTE_KEY, lget(MUTE_KEY) === '1' ? '0' : '1'); return render(); }
     if (act === 'pdel') { delete state.pain[id]; save(); return render(); }
+    if (act === 'dcopy') {
+      var cm = calEdit(), mon0 = calW || mondayOf(calSel || todayStr()), map0 = {}, fx0 = {}, scx = null, k0;
+      for (k0 = 0; k0 < 7; k0++) {
+        var tt = addDays(mon0, k0), pp = planFor(tt), ee = eventFor(tt), wd0 = String(wdOf(tt));
+        if (pp.s) { map0[wd0] = pp.s; scx = scx || pp.sc; }
+        if (ee && ee.t !== 'note') fx0[wd0] = ee.t;
+      }
+      var rl = ruleFor(mon0);
+      cm.rules = cm.rules.filter(function (r) { return r.from !== mon0; });
+      cm.rules.push({ from: mon0, sc: scx || (rl && rl.sc) || activeSc(), map: map0 });
+      cm.rules.sort(function (a, b) { return a.from < b.from ? -1 : a.from > b.from ? 1 : 0; });
+      cm.fixed = fx0;
+      flashCal = 'Fatto: dal ' + dateLabel(mon0) + ' questa settimana si ripete ogni settimana. Puoi sempre cambiare un singolo giorno.';
+      save(); rebuild(); return render();
+    }
+    if (act === 'calw') { flashCal = ''; calW = addDays(calW || mondayOf(calSel || todayStr()), 7 * parseInt(id, 10)); calSel = calW; return render(); }
+    if (act === 'dses' || act === 'dev' || act === 'dreset') {
+      var cd1 = calEdit(), dt1 = calSel || todayStr();
+      if (act === 'dses') cd1.ov[dt1] = { s: id };
+      else if (act === 'dev') cd1.ev[dt1] = { t: id === 'off' ? 'off' : id, n: (cd1.ev[dt1] && cd1.ev[dt1].n) || '' };
+      else { delete cd1.ov[dt1]; delete cd1.ev[dt1]; if (cd1.nt) delete cd1.nt[dt1]; if (cd1.dn) delete cd1.dn[dt1]; }
+      save(); return render();
+    }
+    if (act === 'ddet') { var dt2 = calSel || todayStr(); logDate = dt2 === todayStr() ? null : dt2; var tg3 = '#scheda-' + id; if (location.hash === tg3) { render(); } else { keepLog = true; location.hash = tg3; } return; }
+    if (act === 'dmark' || act === 'dunmark') { var cd2 = calEdit(); cd2.dn[calSel || todayStr()] = { s: act === 'dmark' ? id : '' }; save(); return render(); }
     if (act === 'calm') {
       var m = calM || todayStr().slice(0, 7), d = new Date(parseInt(m.slice(0, 4), 10), parseInt(m.slice(5, 7), 10) - 1 + parseInt(id, 10), 1, 12);
       calM = d.getFullYear() + '-' + pad(d.getMonth() + 1);
@@ -3680,6 +3748,11 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
       if (sub === 'detail') { logDate = dt === todayStr() ? null : dt; var tg2 = '#scheda-' + key2; if (location.hash === tg2) { render(); } else { keepLog = true; location.hash = tg2; } return; }
       var cd = calEdit();
       cd.dn[dt] = { s: sub === 'mark' ? key2 : '' };
+      save(); render(); return;
+    }
+    if (kind === 'dnote') {
+      var cn = calEdit(), nv = f.elements.n.value.replace(/[<>&"]/g, ' ').trim().slice(0, 60);
+      cn.nt = cn.nt || {}; if (nv) cn.nt[f.dataset.t] = nv; else delete cn.nt[f.dataset.t];
       save(); render(); return;
     }
     if (kind === 'day') {
