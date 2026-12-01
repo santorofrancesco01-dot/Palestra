@@ -431,6 +431,20 @@ window.addEventListener("error",function(e){var v=document.getElementById("view"
           ex: ['cmj', 'broad', 'skater', 'sprint', 'hip', 'rope', 'calf', 'mob', 'bike'],
           note: 'Qui conta la qualità: ferma le serie appena perdi velocità o altezza e recupera bene tra uno scatto e l’altro.' }
       ] },
+    { id: 'obiettivo', builtin: true, name: 'Piano 12 mesi · Fase 1', lead: 'Schiacciare in partita e avere un fisico atletico e definito. Fase 1 di 4 settimane (tecnica e base, la quarta è più leggera). Lunedì forza gambe, giovedì parte alta, sabato esplosività.',
+      sessions: [
+        { k: 'o1', letter: 'A', title: 'Forza gambe', wd: [1], mins: '85-95 minuti', warm: 'jump',
+          ex: ['mob', 'box', { id: 'squat', n: 4, lo: 6, top: 6, rs: 120 }, { id: 'rdl', n: 3, lo: 8, top: 8, rs: 120 }, { id: 'bulg', n: 3, lo: 6, top: 8, rs: 90 }, { id: 'legcurl', n: 3, lo: 10, top: 10, rs: 75 },
+               { id: 'hip', n: 3, lo: 8, top: 8, rs: 90 }, { id: 'legext', n: 3, lo: 12, top: 12, rs: 60, bk: 2 }, { id: 'calf', n: 2, lo: 10, top: 10, rs: 60 }, 'plank', 'pallof'],
+          note: 'Salti per primi, da fresco. Poi i carichi più pesanti, infine le macchine. Squat: all’inizio goblet squat per imparare. Lascia sempre 2 ripetizioni in canna. Lunedì: a due giorni dalla squadra.' },
+        { k: 'o2', letter: 'B', title: 'Parte alta e fisico', wd: [4], mins: '75-85 minuti', warm: 'upper',
+          ex: [{ id: 'bench', n: 4, lo: 6, top: 8, rs: 90 }, { id: 'lat', n: 4, lo: 8, top: 8, rs: 90 }, { id: 'incl', n: 3, lo: 10, top: 10, rs: 75 }, { id: 'shp', n: 3, lo: 8, top: 10, rs: 75 }, { id: 'pulley', n: 3, lo: 10, top: 10, rs: 75 },
+               { id: 'face', n: 3, lo: 12, top: 15, rs: 60 }, { id: 'lateral', n: 3, lo: 12, top: 12, rs: 60 }, { id: 'l_curl-con-manubri', n: 2, lo: 10, top: 12, rs: 60 }, { id: 'l_pushdown-al-cavo', n: 2, lo: 10, top: 12, rs: 60 }, 'crunch', 'mob'],
+          note: 'Niente gambe pesanti: il giorno dopo c’è la partita. Parti dai multiarticolari. Lascia 2 ripetizioni in canna nelle serie principali.' },
+        { k: 'o3', letter: 'C', title: 'Esplosività e velocità', wd: [6], mins: '70-80 minuti', warm: 'jump',
+          ex: ['cmj', 'broad', 'skater', 'sprint', { id: 'l_leg-press', n: 3, lo: 4, top: 5, rs: 120 }, { id: 'pulley', n: 3, lo: 8, top: 8, rs: 90 }, { id: 'calf', n: 3, lo: 12, top: 12, rs: 60 }, 'mob'],
+          note: 'Qui conta la qualità: ti fermi appena l’altezza o la velocità calano. Recupera 2-3 minuti tra i salti. Squat veloce con peso leggero, non a cedimento.' }
+      ] },
     { id: 'tono', builtin: true, name: 'Tonificazione + cardio', lead: 'Dorsali, petto, spalle, gambe e addominali con macchine e manubri, più cardio finale. È la scheda della palestra.',
       sessions: [
         { k: 'g1', letter: '1', title: 'Tonificazione + cardio', wd: [1, 4, 6], mins: '60-70 minuti', warm: 'upper',
@@ -2235,6 +2249,27 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
       });
     });
     rebuildTabs();
+    applySeeds();
+  }
+  /* una tantum: allenamento già fatto prima di avere la scheda nell'app + inizio del nuovo piano */
+  function applySeeds() {
+    if (!state.cfg || (state.cfg.seed_m2d1 && state.cfg.seed_m2d1.done)) return;
+    var t = '2026-11-30', S = function (v, r, n) { var o = {}; for (var i = 0; i < n; i++) o[i] = { v: v, r: r }; return o; };
+    var L = [['bench', { alt: 'Panca con manubri', warm: S(8, 8, 2), sets: S(12, 8, 4) }], ['l_croci-con-manubri', { sets: S(8, 10, 3) }], ['lat', { sets: S(36, 8, 4) }], ['pulley', { sets: S(50, 10, 4) }],
+      ['shp', { sets: S(6, 8, 4) }], ['l_curl-con-bilanciere', { alt: 'Curl al cavo', sets: S(25, 10, 4) }], ['l_french-press', { alt: 'Pushdown al cavo', sets: S(25, 10, 4) }]];
+    L.forEach(function (it) {
+      var id = it[0], a = state.ex[id] || (state.ex[id] = []);
+      if (a.some(function (z) { return z.t === t; })) return;
+      var e = Object.assign({ t: t, s: 'o2', n: Object.keys(it[1].sets).length }, it[1]);
+      a.push(e); a.sort(function (x, y) { return x.t < y.t ? -1 : x.t > y.t ? 1 : 0; });
+    });
+    var c = state.cfg.cal && state.cfg.cal.rules ? state.cfg.cal : (state.cfg.cal = Object.assign(defaultCal(), { u: Date.now() }));
+    c.rules = c.rules.filter(function (r) { return r.from !== '2026-12-02'; });
+    c.rules.push({ from: '2026-12-02', sc: 'obiettivo', map: { '1': 'o1', '4': 'o2', '6': 'o3' } });
+    c.rules.sort(function (a, b) { return a.from < b.from ? -1 : a.from > b.from ? 1 : 0; });
+    c.u = Date.now();
+    state.cfg.seed_m2d1 = { done: true, u: Date.now() };
+    save();
   }
 
   /* ---------- calendario ---------- */
