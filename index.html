@@ -385,7 +385,13 @@ window.addEventListener("error",function(e){var v=document.getElementById("view"
     g_calfs:  { base: 'calfs', name: 'Calf machine da seduto', blocks: [{ l: 'Due gambe', n: 3 }, { l: 'Una gamba', n: 2 }], n: 5, scheme: '3 + 2 × 14', rest: 'Recupero 1-1:30 min', rs: 90, unit: 'kg', lo: 14, top: 14, step: 2.5,
                 cue: 'Prima le serie con le due gambe, poi quelle a una gamba. Scendi fino in fondo e fermati un secondo in alto.' },
     g_cardio: { base: 'cardio', name: 'Cardio finale · recline', n: 1, scheme: '15 minuti', rest: '', rs: 0, unit: 'none',
-                cue: 'Tieni la frequenza cardiaca nella fascia (min e max BPM) che ti ha scritto l’istruttore sulla scheda.' }
+                cue: 'Tieni la frequenza cardiaca nella fascia (min e max BPM) che ti ha scritto l’istruttore sulla scheda.' },
+    m_cardio: { base: 'cardio', name: 'Cardio finale', n: 1, scheme: '30 minuti', rest: '', rs: 0, unit: 'none',
+                cue: 'Ritmo costante e respirazione controllata, come da scheda.' },
+    m_hyper:  { base: 'crunch', name: 'Hyperextension', n: 5, scheme: '5 × 20', rest: 'Recupero 1 min', rs: 60, unit: 'reps', ul: 'Rip',
+                cue: 'Sali fino a mettere il busto in linea con le gambe, senza inarcare la schiena. Scendi lento.' },
+    m_squat:  { base: 'squat', name: 'Squat a corpo libero con appoggio', n: 3, scheme: '3 × 10', rest: 'Recupero 1 min', rs: 60, unit: 'reps', ul: 'Rip',
+                cue: 'Siediti sull’appoggio senza rilassarti e risali spingendo con i talloni. Se è facile, tieni un manubrio al petto.' }
   });
 
   var WARM_GEN = [

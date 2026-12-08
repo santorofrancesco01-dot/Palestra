@@ -385,7 +385,13 @@ window.addEventListener("error",function(e){var v=document.getElementById("view"
     g_calfs:  { base: 'calfs', name: 'Calf machine da seduto', blocks: [{ l: 'Due gambe', n: 3 }, { l: 'Una gamba', n: 2 }], n: 5, scheme: '3 + 2 × 14', rest: 'Recupero 1-1:30 min', rs: 90, unit: 'kg', lo: 14, top: 14, step: 2.5,
                 cue: 'Prima le serie con le due gambe, poi quelle a una gamba. Scendi fino in fondo e fermati un secondo in alto.' },
     g_cardio: { base: 'cardio', name: 'Cardio finale · recline', n: 1, scheme: '15 minuti', rest: '', rs: 0, unit: 'none',
-                cue: 'Tieni la frequenza cardiaca nella fascia (min e max BPM) che ti ha scritto l’istruttore sulla scheda.' }
+                cue: 'Tieni la frequenza cardiaca nella fascia (min e max BPM) che ti ha scritto l’istruttore sulla scheda.' },
+    m_cardio: { base: 'cardio', name: 'Cardio finale', n: 1, scheme: '30 minuti', rest: '', rs: 0, unit: 'none',
+                cue: 'Ritmo costante e respirazione controllata, come da scheda.' },
+    m_hyper:  { base: 'crunch', name: 'Hyperextension', n: 5, scheme: '5 × 20', rest: 'Recupero 1 min', rs: 60, unit: 'reps', ul: 'Rip',
+                cue: 'Sali fino a mettere il busto in linea con le gambe, senza inarcare la schiena. Scendi lento.' },
+    m_squat:  { base: 'squat', name: 'Squat a corpo libero con appoggio', n: 3, scheme: '3 × 10', rest: 'Recupero 1 min', rs: 60, unit: 'reps', ul: 'Rip',
+                cue: 'Siediti sull’appoggio senza rilassarti e risali spingendo con i talloni. Se è facile, tieni un manubrio al petto.' }
   });
 
   var WARM_GEN = [
@@ -443,15 +449,16 @@ window.addEventListener("error",function(e){var v=document.getElementById("view"
           ex: ['cmj', 'broad', 'skater', 'sprint', 'hip', 'rope', 'calf', 'mob', 'bike'],
           note: 'Qui conta la qualità: ferma le serie appena perdi velocità o altezza e recupera bene tra uno scatto e l’altro.' }
       ] },
-    { id: 'obiettivo', builtin: true, name: 'Piano 12 mesi · Fase 1', lead: 'Schiacciare in partita e avere un fisico atletico e definito. Fase 1 di 4 settimane (tecnica e base, la quarta è più leggera). Tre sedute a settimana: A parte alta (Massa 2), B tonificazione e gambe, C esplosività.',
+    { id: 'obiettivo', builtin: true, name: 'Piano 12 mesi · Fase 1', lead: 'Schiacciare in partita e avere un fisico atletico e definito. Fase 1 di 4 settimane (tecnica e base, la quarta è più leggera). Tre sedute a settimana: A parte alta (Massa 2), B gambe (Massa 2), C esplosività.',
       sessions: [
         { k: 'o2', letter: 'A', title: 'Massa 2 · parte alta', wd: [1], mins: '60-70 minuti', warm: 'upper',
           ex: ['g_bike', { id: 'bench', n: 4, lo: 8, top: 8, rs: 50 }, { id: 'l_croci-con-manubri', n: 3, lo: 10, top: 10, rs: 50 }, { id: 'lat', n: 4, lo: 8, top: 8, rs: 50 }, { id: 'pulley', n: 3, lo: 10, top: 10, rs: 50 },
                { id: 'shp', n: 4, lo: 8, top: 8, rs: 50 }, { id: 'l_curl-con-bilanciere', n: 4, lo: 10, top: 10, rs: 50 }, { id: 'l_french-press', n: 4, lo: 10, top: 10, rs: 50 }, { id: 'crunch', n: 5, lo: 15, top: 25, rs: 50 }, 'm_cardio'],
           note: 'Scheda della palestra (Massa 2, giorno 1). Recupero 50 secondi tra le serie. Il bilanciere si può sostituire con i manubri: scegli la variante dentro l’esercizio.' },
-        { k: 'o1', letter: 'B', title: 'Tonificazione + cardio', wd: [4], mins: '60-70 minuti', warm: 'upper',
-          ex: ['g_bike', { id: 'g_pulley', rs: 30 }, { id: 'g_incl', rs: 30 }, { id: 'g_lateral', rs: 30 }, { id: 'g_crunch', rs: 30 }, { id: 'g_legext', rs: 30 }, { id: 'g_legcurl', rs: 30 }, { id: 'g_calfs', rs: 30 }, 'g_cardio'],
-          note: 'Scheda della palestra (Tonificazione + cardio, giorno 1). Recupero 30 secondi tra le serie. Nelle macchine per le gambe: prime 3 serie con due gambe, ultime 2 a una gamba.' },
+        { k: 'o1', letter: 'B', title: 'Massa 2 · gambe', wd: [4], mins: '60-70 minuti', warm: 'jump',
+          ex: ['g_bike', { id: 'crunch', n: 5, lo: 15, top: 20, rs: 60 }, 'm_hyper', 'm_squat', { id: 'legext', n: 4, lo: 8, top: 8, rs: 60 }, { id: 'rdl', n: 3, lo: 10, top: 10, rs: 60 }, { id: 'legcurl', n: 4, lo: 8, top: 8, rs: 60 },
+               { id: 'calfs', n: 3, lo: 8, top: 8, rs: 60 }, { id: 'l_calf-a-una-gamba', n: 3, lo: 12, top: 20, rs: 60 }, 'm_cardio'],
+          note: 'Scheda della palestra (Massa 2, giorno 2). Recupero 60 secondi tra le serie. Lo stretching, meglio alla fine e non tra le serie. Nelle macchine per le gambe puoi fare le ultime serie a una gamba col pulsante dentro l’esercizio.' },
         { k: 'o3', letter: 'C', title: 'Esplosività e velocità', wd: [6], mins: '70-80 minuti', warm: 'jump',
           ex: ['cmj', 'broad', 'skater', 'sprint', { id: 'l_leg-press', n: 3, lo: 4, top: 5, rs: 120 }, { id: 'pulley', n: 3, lo: 8, top: 8, rs: 90 }, { id: 'calf', n: 3, lo: 12, top: 12, rs: 60 }, 'mob'],
           note: 'Qui conta la qualità: ti fermi appena l’altezza o la velocità calano. Recupera 2-3 minuti tra i salti. Squat veloce con peso leggero, non a cedimento.' }
