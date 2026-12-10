@@ -388,6 +388,8 @@ window.addEventListener("error",function(e){var v=document.getElementById("view"
                 cue: 'Tieni la frequenza cardiaca nella fascia (min e max BPM) che ti ha scritto l’istruttore sulla scheda.' },
     m_cardio: { base: 'cardio', name: 'Cardio finale', n: 1, scheme: '30 minuti', rest: '', rs: 0, unit: 'none',
                 cue: 'Ritmo costante e respirazione controllata, come da scheda.' },
+    b_belt:   { base: 'squat', name: 'Belt squat', n: 3, scheme: '3 × 10', rest: 'Recupero 1:30 min', rs: 90, unit: 'kg', lo: 10, top: 10, step: 5,
+                cue: 'Il carico è sulla cintura: schiena dritta, scendi fino a metà coscia o più se la mobilità lo permette, e spingi con tutto il piede.' },
     m_hyper:  { base: 'crunch', name: 'Hyperextension', n: 5, scheme: '5 × 20', rest: 'Recupero 1 min', rs: 60, unit: 'reps', ul: 'Rip',
                 cue: 'Sali fino a mettere il busto in linea con le gambe, senza inarcare la schiena. Scendi lento.' },
     m_squat:  { base: 'squat', name: 'Squat a corpo libero con appoggio', n: 3, scheme: '3 × 10', rest: 'Recupero 1 min', rs: 60, unit: 'reps', ul: 'Rip',
@@ -449,16 +451,16 @@ window.addEventListener("error",function(e){var v=document.getElementById("view"
           ex: ['cmj', 'broad', 'skater', 'sprint', 'hip', 'rope', 'calf', 'mob', 'bike'],
           note: 'Qui conta la qualità: ferma le serie appena perdi velocità o altezza e recupera bene tra uno scatto e l’altro.' }
       ] },
-    { id: 'obiettivo', builtin: true, name: 'Piano 12 mesi · Fase 1', lead: 'Schiacciare in partita e avere un fisico atletico e definito. Fase 1 di 4 settimane (tecnica e base, la quarta è più leggera). Tre sedute a settimana: A parte alta (Massa 2), B gambe (Massa 2), C esplosività.',
+    { id: 'obiettivo', builtin: true, name: 'Piano 12 mesi · Fase 1', lead: 'Schiacciare in partita e avere un fisico atletico e definito. Fase 1 di 4 settimane (tecnica e base, la quarta è più leggera). Tre sedute a settimana: A parte alta (Massa 2), B gambe, C esplosività.',
       sessions: [
         { k: 'o2', letter: 'A', title: 'Massa 2 · parte alta', wd: [1], mins: '60-70 minuti', warm: 'upper',
           ex: ['g_bike', { id: 'bench', n: 4, lo: 8, top: 8, rs: 50 }, { id: 'l_croci-con-manubri', n: 3, lo: 10, top: 10, rs: 50 }, { id: 'lat', n: 4, lo: 8, top: 8, rs: 50 }, { id: 'pulley', n: 3, lo: 10, top: 10, rs: 50 },
                { id: 'shp', n: 4, lo: 8, top: 8, rs: 50 }, { id: 'l_curl-con-bilanciere', n: 4, lo: 10, top: 10, rs: 50 }, { id: 'l_french-press', n: 4, lo: 10, top: 10, rs: 50 }, { id: 'crunch', n: 5, lo: 15, top: 25, rs: 50 }, 'm_cardio'],
           note: 'Scheda della palestra (Massa 2, giorno 1). Recupero 50 secondi tra le serie. Il bilanciere si può sostituire con i manubri: scegli la variante dentro l’esercizio.' },
-        { k: 'o1', letter: 'B', title: 'Massa 2 · gambe', wd: [4], mins: '60-70 minuti', warm: 'jump',
-          ex: ['g_bike', { id: 'crunch', n: 5, lo: 15, top: 20, rs: 60 }, 'm_hyper', 'm_squat', { id: 'legext', n: 4, lo: 8, top: 8, rs: 60 }, { id: 'rdl', n: 3, lo: 10, top: 10, rs: 60 }, { id: 'legcurl', n: 4, lo: 8, top: 8, rs: 60 },
-               { id: 'calfs', n: 3, lo: 8, top: 8, rs: 60 }, { id: 'l_calf-a-una-gamba', n: 3, lo: 12, top: 20, rs: 60 }, 'm_cardio'],
-          note: 'Scheda della palestra (Massa 2, giorno 2). Recupero 60 secondi tra le serie. Lo stretching, meglio alla fine e non tra le serie. Nelle macchine per le gambe puoi fare le ultime serie a una gamba col pulsante dentro l’esercizio.' },
+        { k: 'o1', letter: 'B', title: 'Gambe', wd: [4], mins: '65-75 minuti', warm: 'jump',
+          ex: ['b_belt', { id: 'legext', n: 4, lo: 8, top: 8, rs: 60 }, { id: 'l_leg-press', n: 3, lo: 10, top: 10, rs: 90 }, { id: 'rdl', n: 3, lo: 10, top: 10, rs: 90 }, { id: 'legcurl', n: 4, lo: 8, top: 8, rs: 60 },
+               { id: 'hip', n: 4, lo: 10, top: 10, rs: 90 }, { id: 'calf', n: 4, lo: 10, top: 10, rs: 60 }],
+          note: 'La tua scheda gambe standard. Terzo esercizio: leg press, oppure affondi bulgari allo Smith machine (scegli la variante dentro l’esercizio). Stretching a fine seduta.' },
         { k: 'o3', letter: 'C', title: 'Esplosività e velocità', wd: [6], mins: '70-80 minuti', warm: 'jump',
           ex: ['cmj', 'broad', 'skater', 'sprint', { id: 'l_leg-press', n: 3, lo: 4, top: 5, rs: 120 }, { id: 'pulley', n: 3, lo: 8, top: 8, rs: 90 }, { id: 'calf', n: 3, lo: 12, top: 12, rs: 60 }, 'mob'],
           note: 'Qui conta la qualità: ti fermi appena l’altezza o la velocità calano. Recupera 2-3 minuti tra i salti. Squat veloce con peso leggero, non a cedimento.' }
@@ -493,6 +495,7 @@ window.addEventListener("error",function(e){var v=document.getElementById("view"
 
   var ALTS = {
     box: ['Squat jump', 'Salto verticale da fermo'],
+    'l_leg-press': ['Affondi bulgari allo Smith machine'],
     squat: ['Goblet squat', 'Leg press', 'Squat al multipower'],
     rdl: ['Stacco con manubri', 'Stacco da terra', 'Good morning'],
     bulg: ['Affondi indietro', 'Affondi camminati', 'Step-up su panca'],
@@ -2271,6 +2274,7 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
     rebuildTabs();
     applySeeds();
     applySeeds2();
+    applySeeds3();
   }
   /* una tantum: allenamento già fatto prima di avere la scheda nell'app + inizio del nuovo piano */
   function applySeeds() {
@@ -2290,6 +2294,14 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
     c.rules.sort(function (a, b) { return a.from < b.from ? -1 : a.from > b.from ? 1 : 0; });
     c.u = Date.now();
     state.cfg.seed_m2d1 = { done: true, u: Date.now() };
+    save();
+  }
+  function applySeeds3() {
+    if (!state.cfg || (state.cfg.seed_b1210 && state.cfg.seed_b1210.done) || !state.cfg.cal || !state.cfg.cal.rules) return;
+    var c = state.cfg.cal; c.ov = c.ov || {};
+    if (!c.ov['2026-12-10']) c.ov['2026-12-10'] = { s: 'o1' };
+    c.u = Date.now();
+    state.cfg.seed_b1210 = { done: true, u: Date.now() };
     save();
   }
   function applySeeds2() {

@@ -388,6 +388,8 @@ window.addEventListener("error",function(e){var v=document.getElementById("view"
                 cue: 'Tieni la frequenza cardiaca nella fascia (min e max BPM) che ti ha scritto l’istruttore sulla scheda.' },
     m_cardio: { base: 'cardio', name: 'Cardio finale', n: 1, scheme: '30 minuti', rest: '', rs: 0, unit: 'none',
                 cue: 'Ritmo costante e respirazione controllata, come da scheda.' },
+    b_belt:   { base: 'squat', name: 'Belt squat', n: 3, scheme: '3 × 10', rest: 'Recupero 1:30 min', rs: 90, unit: 'kg', lo: 10, top: 10, step: 5,
+                cue: 'Il carico è sulla cintura: schiena dritta, scendi fino a metà coscia o più se la mobilità lo permette, e spingi con tutto il piede.' },
     m_hyper:  { base: 'crunch', name: 'Hyperextension', n: 5, scheme: '5 × 20', rest: 'Recupero 1 min', rs: 60, unit: 'reps', ul: 'Rip',
                 cue: 'Sali fino a mettere il busto in linea con le gambe, senza inarcare la schiena. Scendi lento.' },
     m_squat:  { base: 'squat', name: 'Squat a corpo libero con appoggio', n: 3, scheme: '3 × 10', rest: 'Recupero 1 min', rs: 60, unit: 'reps', ul: 'Rip',
@@ -448,6 +450,7 @@ window.addEventListener("error",function(e){var v=document.getElementById("view"
 
   var ALTS = {
     box: ['Squat jump', 'Salto verticale da fermo'],
+    'l_leg-press': ['Affondi bulgari allo Smith machine'],
     squat: ['Goblet squat', 'Leg press', 'Squat al multipower'],
     rdl: ['Stacco con manubri', 'Stacco da terra', 'Good morning'],
     bulg: ['Affondi indietro', 'Affondi camminati', 'Step-up su panca'],
