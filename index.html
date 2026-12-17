@@ -2357,10 +2357,16 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
     if (x.unit === 'kg') return fmt(s.v) + ' × ' + s.r;
     if (x.unit === 'cm') return fmt(s.v) + ' cm';
     if (x.unit === 'sec') return fmt(s.v) + ' s';
-    if (x.unit === 'reps') return s.r + ' rip';
+    if (x.unit === 'reps') return (s.v != null ? fmt(s.v) + ' kg × ' + s.r : s.r + ' rip');
     return 'fatto';
   }
   function hasV(x) { return x.unit === 'kg' || x.unit === 'cm' || x.unit === 'sec'; }
+  function hasW(id) {
+    var x = EXR[id];
+    if (!x || x.unit !== 'reps') return false;
+    if (getPlan(id).wt) return true;
+    return (state.ex[id] || []).some(function (z) { return Object.keys(z.sets).some(function (k) { return z.sets[k].v != null; }); });
+  }
   function hasR(x) { return x.unit === 'kg' || x.unit === 'reps'; }
   function phAny(id) {
     var bs = blocksOf(id), r = { v: '', r: '' };
@@ -2748,6 +2754,10 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
         h += '<label class="f"><span>' + (x.ul || 'kg') + '</span><input id="in-' + id + '-' + key + '-v" type="text" inputmode="decimal" autocomplete="off"' +
           ' aria-label="' + nm + ', ' + label + ', ' + (x.ul || 'kg') + '" value="' + (done ? str(s.v) : (dr && dr.v != null ? str(dr.v) : '')) + '" placeholder="' + ph.v + '"' + (done ? ' disabled' : '') + '></label>';
       }
+      if (!warm && hasW(id)) {
+        h += '<label class="f"><span>kg</span><input id="in-' + id + '-' + key + '-v" type="text" inputmode="decimal" autocomplete="off"' +
+          ' aria-label="' + nm + ', ' + label + ', kg (facoltativo)" value="' + (done ? (s.v != null ? str(s.v) : '') : (dr && dr.v != null ? str(dr.v) : '')) + '" placeholder="' + (done ? '' : ph.v || '') + '"' + (done ? ' disabled' : '') + '></label><span class="x" aria-hidden="true">×</span>';
+      }
       if (hasV(x) && hasR(x)) h += '<span class="x" aria-hidden="true">×</span>';
       if (hasR(x)) {
         h += '<label class="f"><span>' + (x.ul || 'Rip') + '</span><input id="in-' + id + '-' + key + '-r" type="text" inputmode="numeric" autocomplete="off"' +
@@ -2806,6 +2816,7 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
       if (nw > 0 && !(e && e.warm && e.warm[nw - 1])) ctl += '<button class="mini" type="button" data-act="rmwarm:' + id + '">− Riscaldamento</button>';
     }
     if (canBlock(id) && ns >= 2 && !all) ctl += '<button class="mini" type="button" data-act="blk:' + id + '">' + (bs ? 'Togli ' + blkNames(id)[1].toLowerCase() : '+ Serie ' + (legSide(id) ? 'a una gamba' : 'a un braccio')) + '</button>';
+    if (x.unit === 'reps' && !(e && Object.keys(e.sets).some(function (k) { return e.sets[k].v != null; }))) ctl += '<button class="mini" type="button" data-act="wt:' + id + '">' + (pf.wt ? 'Senza peso' : '+ Aggiungi peso') + '</button>';
     if (pf.alt || pf.n || pf.w || pf.bk != null) ctl += '<button class="mini" type="button" data-act="reset:' + id + '">Ripristina scheda originale</button>';
     if (all) ctl += '<button class="mini" type="button" data-act="close:' + id + '">Comprimi</button>';
     var alts = altList(id), chips = '';
@@ -2955,13 +2966,112 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
         : '<p class="meta">Misura anche il salto da fermo per vedere quanto manca.</p>') +
       '<p class="meta">Sono stime: il salto con rincorsa è di solito più alto di quello da fermo, e per schiacciare dipende da quanto grande è la tua mano.</p></div>';
   }
+
+  /* ---------- correggi i dati ---------- */
+  var fxOn = false, fxT = null, fxAsk = null;
+  function fxDates() { var m = {}; Object.keys(state.ex).forEach(function (id) { (state.ex[id] || []).forEach(function (e) { m[e.t] = 1; }); }); return Object.keys(m).sort().reverse(); }
+  function fxEntry(id, t) { var a = state.ex[id] || []; for (var i = 0; i < a.length; i++) if (a[i].t === t) return a[i]; return null; }
+  function fxSetRow(id, kind, k, q) {
+    var x = EXR[id], wOpt = x.unit === 'reps' && (hasW(id) || q.v != null), nm = esc(entryVariant(fxEntry(id, fxT), id)), base = 'fx-' + id + '-' + kind + '-' + k, lab = (kind === 'w' ? 'R' : '') + (parseInt(k, 10) + 1);
+    var h = '<div class="set' + (kind === 'w' ? ' warm' : '') + '" data-done="false"><span class="si">' + lab + '</span>';
+    if (hasV(x)) h += '<label class="f"><span>' + (x.ul || 'kg') + '</span><input id="' + base + '-v" type="text" inputmode="decimal" autocomplete="off" aria-label="' + nm + ' ' + lab + '" value="' + (q.v != null ? str(q.v) : '') + '"></label>';
+    if (wOpt) h += '<label class="f"><span>kg</span><input id="' + base + '-v" type="text" inputmode="decimal" autocomplete="off" aria-label="' + nm + ' ' + lab + ' kg" value="' + (q.v != null ? str(q.v) : '') + '"></label>';
+    if ((hasV(x) || wOpt) && hasR(x)) h += '<span class="x" aria-hidden="true">×</span>';
+    if (hasR(x)) h += '<label class="f"><span>' + (x.ul || 'Rip') + '</span><input id="' + base + '-r" type="text" inputmode="numeric" autocomplete="off" aria-label="' + nm + ' ' + lab + ' ripetizioni" value="' + (q.r != null ? q.r : '') + '"></label>';
+    return h + '<button class="mini danger" type="button" data-fx="del:' + id + ':' + kind + ':' + k + '">Togli</button></div>';
+  }
+  function fxPanel() {
+    var head = '<div class="panel stack" style="gap:12px"><h3>Correggi i dati</h3>';
+    if (!fxOn) return head + '<p class="meta">Hai scritto un numero sbagliato o messo una serie sull’esercizio sbagliato? Qui puoi modificare, spostare o cancellare le serie di qualsiasi giorno.</p><div class="log"><button class="btn" type="button" data-fx="open">Apri</button></div></div>';
+    var ds = fxDates();
+    if (!fxT || ds.indexOf(fxT) < 0) fxT = ds[0] || null;
+    if (!fxT) return head + '<p class="meta">Non ci sono ancora serie salvate.</p><div class="log"><button class="btn alt" type="button" data-fx="close">Chiudi</button></div></div>';
+    var h = head + '<label class="nt"><span>Giorno</span><select id="fx-day">' + ds.map(function (t) {
+      return '<option value="' + t + '"' + (t === fxT ? ' selected' : '') + '>' + DAYN[wdOf(t)] + ' ' + dateLabel(t) + '</option>'; }).join('') + '</select></label>';
+    var ids = Object.keys(state.ex).filter(function (id) { return EXR[id] && fxEntry(id, fxT); });
+    ids.forEach(function (id) {
+      var e = fxEntry(id, fxT), x = EXR[id], vn = entryVariant(e, id), rows = '';
+      Object.keys(e.warm || {}).sort(function (a, b) { return a - b; }).forEach(function (k) { rows += fxSetRow(id, 'w', k, e.warm[k]); });
+      Object.keys(e.sets).sort(function (a, b) { return a - b; }).forEach(function (k) { rows += fxSetRow(id, 's', k, e.sets[k]); });
+      var opts = Object.keys(EXR).filter(function (q) { return q !== id && EXR[q].unit === x.unit && !EXR[q].hidden; })
+        .sort(function (a, b) { return EXR[a].name.localeCompare(EXR[b].name, 'it'); })
+        .map(function (q) { return '<option value="' + q + '">' + esc(EXR[q].name) + '</option>'; }).join('');
+      var ask = fxAsk === id + ':' + fxT;
+      h += '<div class="stack" style="gap:8px;border-top:1px solid var(--line,#8884);padding-top:10px"><h4 style="margin:0">' + esc(vn) + '</h4>' +
+        (vn !== x.name ? '<p class="meta">Esercizio della scheda: ' + esc(x.name) + '</p>' : '') +
+        '<div class="sets">' + (rows || '<p class="meta">Nessuna serie.</p>') + '</div>' +
+        '<label class="nt"><span>Nome dell’esercizio fatto (lascia come sta se è quello della scheda)</span><input id="fx-alt-' + id + '" type="text" maxlength="40" autocomplete="off" value="' + (vn !== x.name ? esc(vn) : '') + '" placeholder="' + esc(x.name) + '"></label>' +
+        '<div class="ctl"><button class="btn" type="button" data-fx="save:' + id + '">Salva le modifiche</button>' +
+        (ask ? '<button class="mini danger" type="button" data-fx="rmyes:' + id + '">Sì, elimina tutto</button><button class="mini" type="button" data-fx="rmno:x">No</button>'
+             : '<button class="mini" type="button" data-fx="rm:' + id + '">Elimina questo esercizio del giorno</button>') + '</div>' +
+        (opts ? '<label class="nt"><span>L’ho messo sull’esercizio sbagliato: spostalo su</span><select id="fx-mv-' + id + '"><option value="">Scegli…</option>' + opts + '</select></label><div class="ctl"><button class="mini" type="button" data-fx="mv:' + id + '">Sposta</button></div>' : '') +
+        '<p class="err" id="fx-err-' + id + '" hidden></p></div>';
+    });
+    return h + '<div class="log"><button class="btn alt" type="button" data-fx="close">Chiudi</button></div></div>';
+  }
+  function fxErr(id, m) { var p = $('fx-err-' + id); if (p) { p.textContent = m; p.hidden = false; } }
+  function fxClean(id, e) {
+    if (!Object.keys(e.sets).length && !(e.warm && Object.keys(e.warm).length) && !e.rpe) state.ex[id] = state.ex[id].filter(function (z) { return z !== e; });
+    if (!state.ex[id].length) delete state.ex[id];
+  }
+  function fxAct(a) {
+    var p = a.split(':'), op = p[0], id = p[1], e = id && id !== 'x' ? fxEntry(id, fxT) : null, x = EXR[id];
+    if (op === 'open') { fxOn = true; fxAsk = null; return render(); }
+    if (op === 'close') { fxOn = false; fxAsk = null; return render(); }
+    if (op === 'rmno') { fxAsk = null; return render(); }
+    if (!e || !x) return;
+    if (op === 'rm') { fxAsk = id + ':' + fxT; return render(); }
+    if (op === 'rmyes') { state.ex[id] = state.ex[id].filter(function (z) { return z !== e; }); if (!state.ex[id].length) delete state.ex[id]; fxAsk = null; save(); return render(); }
+    if (op === 'del') {
+      var grp = p[2] === 'w' ? e.warm : e.sets;
+      if (grp) delete grp[p[3]];
+      if (e.warm && !Object.keys(e.warm).length) delete e.warm;
+      fxClean(id, e); save(); return render();
+    }
+    if (op === 'save') {
+      var upd = { s: {}, w: {} }, bad = '';
+      ['s', 'w'].forEach(function (kind) {
+        var grp = kind === 'w' ? (e.warm || {}) : e.sets;
+        Object.keys(grp).forEach(function (k) {
+          if (bad) return;
+          var o = clone(grp[k]), base = 'fx-' + id + '-' + kind + '-' + k, v, r;
+          var wv = x.unit === 'reps' && $(base + '-v');
+          if (wv) { var t0 = wv.value.trim(); if (!t0) delete o.v; else { v = num(t0); if (!isFinite(v) || v < 0) { bad = 'Il peso non è valido: scrivi solo i kg.'; return; } o.v = v; } }
+          if (hasV(x)) { v = num($(base + '-v').value); if (!isFinite(v) || v < 0 || (x.unit !== 'kg' && v <= 0)) { bad = 'Scrivi un valore valido per ' + (kind === 'w' ? 'il riscaldamento ' : 'la serie ') + (parseInt(k, 10) + 1) + '.'; return; } o.v = v; }
+          if (hasR(x)) { r = parseInt($(base + '-r').value, 10); if (!isFinite(r) || r < 1) { bad = 'Scrivi le ripetizioni per ' + (kind === 'w' ? 'il riscaldamento ' : 'la serie ') + (parseInt(k, 10) + 1) + '.'; return; } o.r = r; }
+          bad = checkSet(x, o, id);
+          upd[kind][k] = o;
+        });
+      });
+      if (bad) return fxErr(id, bad);
+      Object.keys(upd.s).forEach(function (k) { e.sets[k] = upd.s[k]; });
+      Object.keys(upd.w).forEach(function (k) { e.warm[k] = upd.w[k]; });
+      var nm = ($('fx-alt-' + id).value || '').replace(/[<>&"]/g, ' ').trim().slice(0, 40);
+      if (nm && nm !== x.name) e.alt = nm; else delete e.alt;
+      save(); return render();
+    }
+    if (op === 'mv') {
+      var sel = $('fx-mv-' + id), tid = sel && sel.value;
+      if (!tid || !EXR[tid]) return fxErr(id, 'Scegli prima l’esercizio su cui spostarlo.');
+      var te = fxEntry(tid, fxT);
+      if (!te) { te = { t: fxT, s: e.s, sets: {} }; if (e.rpe) te.rpe = e.rpe; (state.ex[tid] || (state.ex[tid] = [])).push(te); state.ex[tid].sort(function (a, b) { return a.t < b.t ? -1 : a.t > b.t ? 1 : 0; }); }
+      function nextK(g) { var m = -1; Object.keys(g).forEach(function (k) { m = Math.max(m, +k); }); return m + 1; }
+      Object.keys(e.sets).sort(function (a, b) { return a - b; }).forEach(function (k) { var o = clone(e.sets[k]); delete o.b; te.sets[nextK(te.sets)] = o; });
+      if (e.warm && Object.keys(e.warm).length) { te.warm = te.warm || {}; Object.keys(e.warm).sort(function (a, b) { return a - b; }).forEach(function (k) { te.warm[nextK(te.warm)] = clone(e.warm[k]); }); }
+      te.n = Math.max(te.n || 0, Object.keys(te.sets).length);
+      state.ex[id] = state.ex[id].filter(function (z) { return z !== e; });
+      if (!state.ex[id].length) delete state.ex[id];
+      save(); return render();
+    }
+  }
+
   function progView() {
     var wk = weeksData();
     return '<h2>Progressi</h2><p class="sub">Misura salto, peso e circonferenze adesso, poi ripeti ogni 4 settimane.</p>' +
       '<div class="stack">' +
       '<div class="panel"><h3>Sedute per settimana</h3>' + barChart(wk) +
       '<p class="meta">Una seduta conta quando completi almeno metà degli esercizi. La linea tratteggiata è l’obiettivo di 3.</p></div>' +
-      dunkPanel() + TESTS.map(testCard).join('') + loadsPanel() + recordsPanel() + volPanel() + painPanel() + backupPanel() + '</div>';
+      dunkPanel() + TESTS.map(testCard).join('') + loadsPanel() + recordsPanel() + volPanel() + painPanel() + fxPanel() + backupPanel() + '</div>';
   }
 
   /* ---------- GUIDA ---------- */
@@ -3359,6 +3469,13 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
   }
 
   /* ---------- interazioni ---------- */
+  function checkSet(x, o, id) {
+    if (o.v != null && x.unit === 'kg' && o.v > 500) return 'Il peso (' + fmt(o.v) + ' kg) sembra troppo alto. Hai scritto peso e ripetizioni insieme?';
+    if (o.v != null && x.unit === 'cm' && o.v > 400) return 'Il valore (' + fmt(o.v) + ' cm) sembra troppo alto.';
+    if (o.v != null && x.unit === 'sec' && o.v > 3600) return 'Il valore (' + fmt(o.v) + ' s) sembra troppo alto.';
+    if (o.r != null && o.r > 100) return 'Le ripetizioni (' + o.r + ') sembrano troppe.' + (x.unit === 'reps' && id && !hasW(id) ? ' Se hai usato un peso, tocca «+ Aggiungi peso» qui sotto e scrivilo nel campo kg.' : ' Hai scritto peso e ripetizioni nello stesso campo?');
+    return '';
+  }
   function showErr(id, m) { var p = $('err-' + id); if (p) { p.textContent = m; p.hidden = false; } }
   function stamp(e, id) {
     var pa = getPlan(id).alt;
@@ -3419,6 +3536,13 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
       if (!isFinite(r) || r < 1) return showErr(id, 'Scrivi le ripetizioni per ' + (warm ? 'il riscaldamento ' : 'la serie ') + (parseInt(idx, 10) + 1) + '.');
       o.r = r;
     }
+    if (!warm && x.unit === 'reps' && hasW(id)) {
+      var ew = $('in-' + id + '-' + key + '-v'), vw = ew ? num(ew.value) : NaN;
+      if (ew && ew.value.trim() && (!isFinite(vw) || vw < 0)) return showErr(id, 'Il peso non è valido: scrivi solo i kg, ad esempio 40.');
+      if (isFinite(vw)) o.v = vw;
+    }
+    var bad = checkSet(x, o, id);
+    if (bad) return showErr(id, bad);
     var bsT = warm ? null : blocksOf(id);
     if (bsT) o.b = blockAt(bsT, parseInt(idx, 10));
     e = getEntry(id);
@@ -3509,6 +3633,7 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
       else { delete p.alt; delete p.n; delete p.w; delete p.bk; if (e) delete e.alt; }
       save(); render(); return;
     }
+    if (act === 'wt') { p = editPlan(id); if (p.wt) delete p.wt; else p.wt = 1; save(); render(); return; }
     if (act === 'blk') {
       p = editPlan(id); n = nSets(id);
       if (blocksOf(id)) p.bk = 0; else p.bk = Math.max(1, Math.min(2, n - 1));
@@ -3639,6 +3764,7 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
   view.addEventListener('click', function (ev) {
     var b = ev.target.closest('button');
     if (!b) return;
+    if (b.dataset.fx) { fxAct(b.dataset.fx); return; }
     if (b.dataset.backup) { exportData(); return; }
     if (b.dataset.csv) { exportCsv(); return; }
     if (b.dataset.day) { calSel = b.dataset.day; render(); return; }
@@ -3740,6 +3866,7 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
   view.addEventListener('change', function (ev) {
     var f = ev.target;
     if (!f) return;
+    if (f.id === 'fx-day') { fxT = f.value; fxAsk = null; return render(); }
     if (f.id === 'logd') { logDate = f.value && f.value < todayStr() ? f.value : null; return render(); }
     if (f.dataset && f.dataset.wu) {
       var w = f.dataset.wu.split(':');
