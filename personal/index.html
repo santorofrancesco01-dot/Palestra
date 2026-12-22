@@ -203,6 +203,8 @@ th{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mu
 .rest[data-state="end"] .rest-in{background:var(--good);color:var(--on-good)}
 .rest-l{flex:1;min-width:0;font-size:.8125rem;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.85}
 .rest-t{font:700 2rem/1 var(--display);font-variant-numeric:tabular-nums}
+.rest-in{gap:10px}.rest button{padding:0 11px}
+@media(max-width:480px){.rest-l{display:none}.rest-t{flex:1}}
 .rest button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid currentColor;background:transparent;color:inherit;font:600 .8125rem var(--body);cursor:pointer}
 
 .foot{margin-top:28px;color:var(--muted);font-size:.8125rem;display:flex;flex-direction:column;gap:6px}
@@ -294,6 +296,8 @@ ul.pl li{display:flex;justify-content:space-between;gap:8px;align-items:center}
   <div class="rest-in" role="timer" aria-live="off">
     <span class="rest-t" id="rest-t">1:30</span>
     <span class="rest-l" id="rest-l">Recupero</span>
+    <button type="button" id="rest-m">− 15 s</button>
+    <button type="button" id="rest-p">+ 15 s</button>
     <button type="button" id="rest-x">Chiudi</button>
   </div>
 </div>
@@ -2468,6 +2472,7 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
     return 'fatto';
   }
   function hasV(x) { return x.unit === 'kg' || x.unit === 'cm' || x.unit === 'sec'; }
+  function restOf(id) { var pf = getPlan(id); return pf.rs != null ? pf.rs : (EXR[id].rs || 0); }
   function hasW(id) {
     var x = EXR[id];
     if (!x || x.unit !== 'reps') return false;
@@ -2924,7 +2929,8 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
     }
     if (canBlock(id) && ns >= 2 && !all) ctl += '<button class="mini" type="button" data-act="blk:' + id + '">' + (bs ? 'Togli ' + blkNames(id)[1].toLowerCase() : '+ Serie ' + (legSide(id) ? 'a una gamba' : 'a un braccio')) + '</button>';
     if (x.unit === 'reps' && !(e && Object.keys(e.sets).some(function (k) { return e.sets[k].v != null; }))) ctl += '<button class="mini" type="button" data-act="wt:' + id + '">' + (pf.wt ? 'Senza peso' : '+ Aggiungi peso') + '</button>';
-    if (pf.alt || pf.n || pf.w || pf.bk != null) ctl += '<button class="mini" type="button" data-act="reset:' + id + '">Ripristina scheda originale</button>';
+    if (x.unit !== 'none' || restOf(id)) ctl += '<button class="mini" type="button" data-act="rsd:' + id + ':-15" aria-label="Recupero più corto di 15 secondi">Recupero − 15 s</button><button class="mini" type="button" data-act="rsd:' + id + ':15" aria-label="Recupero più lungo di 15 secondi">Recupero + 15 s</button>';
+    if (pf.alt || pf.n || pf.w || pf.bk != null || pf.rs != null) ctl += '<button class="mini" type="button" data-act="reset:' + id + '">Ripristina scheda originale</button>';
     if (all) ctl += '<button class="mini" type="button" data-act="close:' + id + '">Comprimi</button>';
     var alts = altList(id), chips = '';
     alts.forEach(function (a, j) { chips += '<button type="button" class="pill" data-alt="' + id + '|' + j + '" aria-pressed="' + (a === vn) + '">' + esc(a) + '</button>'; });
@@ -2933,7 +2939,7 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
       '<button type="button" class="pill" data-alt="' + id + '|d" aria-pressed="' + (vn === x.name) + '">' + esc(x.name) + ' (come da scheda)</button>' + chips +
       '<div class="log"><label>Altro esercizio<input id="alt-' + id + '" type="text" maxlength="40" autocomplete="off" value="' + (isCustom ? esc(vn) : '') + '" placeholder="Scrivi il nome"></label>' +
       '<button class="btn" type="button" data-act="altcustom:' + id + '">Usa</button></div></div></details>';
-    var scheme = x.scheme + (x.rest ? ' · ' + x.rest : '') + (ns !== x.n ? ' · ora ' + ns + ' serie' : '');
+    var scheme = x.scheme + (restOf(id) ? ' · ' + fmtRest(restOf(id)) : '') + (ns !== x.n ? ' · ora ' + ns + ' serie' : '');
     var noteIn = '<label class="nt"><span>Nota fissa (es. sedile a 4)</span><input id="note-' + id + '" type="text" maxlength="80" autocomplete="off" value="' + esc(pf.note || '') + '" placeholder="Impostazioni della macchina, sensazioni…"></label>';
     return '<article class="ex" data-done="' + all + '">' +
       '<div class="ex-head"><span class="n">' + (i + 1) + '</span><div class="ex-t"><h3>' + esc(vn) + '</h3>' +
@@ -3502,6 +3508,17 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
     tickRest();
     restTimer = setInterval(tickRest, 500);
   }
+  function restAdj(d) {
+    if (!restBox || restBox.hidden) return;
+    var left = Math.ceil((restEnd - Date.now()) / 1000);
+    restEnd = Math.max(Date.now() + 1000, (left > 0 ? restEnd : Date.now()) + d * 1000);
+    restBox.dataset.state = 'run';
+    clearInterval(restTimer);
+    tickRest();
+    restTimer = setInterval(tickRest, 500);
+  }
+  $('rest-m').addEventListener('click', function () { restAdj(-15); });
+  $('rest-p').addEventListener('click', function () { restAdj(15); });
   $('rest-x').addEventListener('click', function () {
     clearInterval(restTimer);
     restTimer = null;
@@ -3659,7 +3676,7 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
     if (state.ex[id].length > 60) state.ex[id] = state.ex[id].slice(-60);
     save();
     render();
-    startRest(warm ? 30 : x.rs, x.name);
+    startRest(warm ? 30 : restOf(id), x.name);
     if (!warm) advance(id);
   }
 
@@ -3737,9 +3754,10 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
       else if (act === 'rmset') { n = nSets(id); var bl = blocksOf(id); if (n > 1 && !(e && e.sets[n - 1]) && (!bl || bl[bl.length - 1].n > 1)) p.n = n - 1; }
       else if (act === 'addwarm') p.w = Math.min(3, nWarm(id) + 1);
       else if (act === 'rmwarm') { w = nWarm(id); if (w > 0 && !(e && e.warm && e.warm[w - 1])) p.w = w - 1; }
-      else { delete p.alt; delete p.n; delete p.w; delete p.bk; if (e) delete e.alt; }
+      else { delete p.alt; delete p.n; delete p.w; delete p.bk; delete p.rs; if (e) delete e.alt; }
       save(); render(); return;
     }
+    if (act === 'rsd') { p = editPlan(id); p.rs = Math.max(0, Math.min(600, restOf(id) + parseInt(extra, 10))); save(); render(); return; }
     if (act === 'wt') { p = editPlan(id); if (p.wt) delete p.wt; else p.wt = 1; save(); render(); return; }
     if (act === 'blk') {
       p = editPlan(id); n = nSets(id);
