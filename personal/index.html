@@ -204,6 +204,7 @@ th{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mu
 .rest-l{flex:1;min-width:0;font-size:.8125rem;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.85}
 .rest-t{font:700 2rem/1 var(--display);font-variant-numeric:tabular-nums}
 .rest-in{gap:10px}.rest button{padding:0 11px}
+.rsel{font:inherit;font-size:16px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:3px 6px;min-height:34px;max-width:100%}
 @media(max-width:480px){.rest-l{display:none}.rest-t{flex:1}}
 .rest button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid currentColor;background:transparent;color:inherit;font:600 .8125rem var(--body);cursor:pointer}
 
@@ -2472,6 +2473,15 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
     return 'fatto';
   }
   function hasV(x) { return x.unit === 'kg' || x.unit === 'cm' || x.unit === 'sec'; }
+  function restLab(r) { return r < 60 ? r + ' s' : Math.floor(r / 60) + ':' + ('0' + (r % 60)).slice(-2); }
+  function restSel(id) {
+    var x = EXR[id], cur = restOf(id);
+    if (x.unit === 'none' && !cur) return '';
+    var vals = [30, 45, 60, 75, 90, 120, 150, 180, 240, 300];
+    if (vals.indexOf(cur) < 0) { vals.push(cur); vals.sort(function (a, b) { return a - b; }); }
+    return ' · <select class="rsel" data-rs="' + id + '" aria-label="Recupero tra le serie">' + vals.map(function (v) {
+      return '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>Recupero ' + restLab(v) + '</option>'; }).join('') + '</select>';
+  }
   function restOf(id) { var pf = getPlan(id); return pf.rs != null ? pf.rs : (EXR[id].rs || 0); }
   function hasW(id) {
     var x = EXR[id];
@@ -2929,7 +2939,6 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
     }
     if (canBlock(id) && ns >= 2 && !all) ctl += '<button class="mini" type="button" data-act="blk:' + id + '">' + (bs ? 'Togli ' + blkNames(id)[1].toLowerCase() : '+ Serie ' + (legSide(id) ? 'a una gamba' : 'a un braccio')) + '</button>';
     if (x.unit === 'reps' && !(e && Object.keys(e.sets).some(function (k) { return e.sets[k].v != null; }))) ctl += '<button class="mini" type="button" data-act="wt:' + id + '">' + (pf.wt ? 'Senza peso' : '+ Aggiungi peso') + '</button>';
-    if (x.unit !== 'none' || restOf(id)) ctl += '<button class="mini" type="button" data-act="rsd:' + id + ':-15" aria-label="Recupero più corto di 15 secondi">Recupero − 15 s</button><button class="mini" type="button" data-act="rsd:' + id + ':15" aria-label="Recupero più lungo di 15 secondi">Recupero + 15 s</button>';
     if (pf.alt || pf.n || pf.w || pf.bk != null || pf.rs != null) ctl += '<button class="mini" type="button" data-act="reset:' + id + '">Ripristina scheda originale</button>';
     if (all) ctl += '<button class="mini" type="button" data-act="close:' + id + '">Comprimi</button>';
     var alts = altList(id), chips = '';
@@ -2939,7 +2948,7 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
       '<button type="button" class="pill" data-alt="' + id + '|d" aria-pressed="' + (vn === x.name) + '">' + esc(x.name) + ' (come da scheda)</button>' + chips +
       '<div class="log"><label>Altro esercizio<input id="alt-' + id + '" type="text" maxlength="40" autocomplete="off" value="' + (isCustom ? esc(vn) : '') + '" placeholder="Scrivi il nome"></label>' +
       '<button class="btn" type="button" data-act="altcustom:' + id + '">Usa</button></div></div></details>';
-    var scheme = x.scheme + (restOf(id) ? ' · ' + fmtRest(restOf(id)) : '') + (ns !== x.n ? ' · ora ' + ns + ' serie' : '');
+    var scheme = x.scheme + restSel(id) + (ns !== x.n ? ' · ora ' + ns + ' serie' : '');
     var noteIn = '<label class="nt"><span>Nota fissa (es. sedile a 4)</span><input id="note-' + id + '" type="text" maxlength="80" autocomplete="off" value="' + esc(pf.note || '') + '" placeholder="Impostazioni della macchina, sensazioni…"></label>';
     return '<article class="ex" data-done="' + all + '">' +
       '<div class="ex-head"><span class="n">' + (i + 1) + '</span><div class="ex-t"><h3>' + esc(vn) + '</h3>' +
@@ -3991,6 +4000,7 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
   view.addEventListener('change', function (ev) {
     var f = ev.target;
     if (!f) return;
+    if (f.dataset && f.dataset.rs) { editPlan(f.dataset.rs).rs = parseInt(f.value, 10); save(); return render(); }
     if (f.id === 'fx-day') { fxT = f.value; fxAsk = null; return render(); }
     if (f.id === 'logd') { logDate = f.value && f.value < todayStr() ? f.value : null; return render(); }
     if (f.dataset && f.dataset.wu) {
