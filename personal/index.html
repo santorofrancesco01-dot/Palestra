@@ -456,7 +456,7 @@ window.addEventListener("error",function(e){var v=document.getElementById("view"
           ex: ['cmj', 'broad', 'skater', 'sprint', 'hip', 'rope', 'calf', 'mob', 'bike'],
           note: 'Qui conta la qualità: ferma le serie appena perdi velocità o altezza e recupera bene tra uno scatto e l’altro.' }
       ] },
-    { id: 'obiettivo', builtin: true, name: 'Piano 12 mesi · Fase 1', lead: 'Schiacciare in partita e avere un fisico atletico e definito. Fase 1 di 4 settimane (tecnica e base, la quarta è più leggera). Tre sedute a settimana: A parte alta (Massa 2), B gambe, C esplosività.',
+    { id: 'obiettivo', builtin: true, name: 'Piano 12 mesi · Fase 1', lead: 'Schiacciare in partita e avere un fisico atletico e definito. Fase 1 di 4 settimane (tecnica e base, la quarta è più leggera). Due sedute a settimana: A parte alta (Massa 2), B gambe.',
       sessions: [
         { k: 'o2', letter: 'A', title: 'Massa 2 · parte alta', wd: [1], mins: '60-70 minuti', warm: 'upper',
           ex: ['g_bike', { id: 'bench', n: 4, lo: 8, top: 8, rs: 50 }, { id: 'l_croci-con-manubri', n: 3, lo: 10, top: 10, rs: 50 }, { id: 'lat', n: 4, lo: 8, top: 8, rs: 50 }, { id: 'pulley', n: 3, lo: 10, top: 10, rs: 50 },
@@ -465,10 +465,7 @@ window.addEventListener("error",function(e){var v=document.getElementById("view"
         { k: 'o1', letter: 'B', title: 'Gambe', wd: [4], mins: '65-75 minuti', warm: 'jump',
           ex: ['b_belt', { id: 'legext', n: 4, lo: 8, top: 8, rs: 60 }, { id: 'l_leg-press', n: 3, lo: 10, top: 10, rs: 90 }, { id: 'rdl', n: 3, lo: 10, top: 10, rs: 90 }, { id: 'legcurl', n: 4, lo: 8, top: 8, rs: 60 },
                { id: 'hip', n: 4, lo: 10, top: 10, rs: 90 }, { id: 'calf', n: 4, lo: 10, top: 10, rs: 60 }],
-          note: 'La tua scheda gambe standard. Terzo esercizio: leg press, oppure affondi bulgari allo Smith machine (scegli la variante dentro l’esercizio). Stretching a fine seduta.' },
-        { k: 'o3', letter: 'C', title: 'Esplosività e velocità', wd: [6], mins: '70-80 minuti', warm: 'jump',
-          ex: ['cmj', 'broad', 'skater', 'sprint', { id: 'l_leg-press', n: 3, lo: 4, top: 5, rs: 120 }, { id: 'pulley', n: 3, lo: 8, top: 8, rs: 90 }, { id: 'calf', n: 3, lo: 12, top: 12, rs: 60 }, 'mob'],
-          note: 'Qui conta la qualità: ti fermi appena l’altezza o la velocità calano. Recupera 2-3 minuti tra i salti. Squat veloce con peso leggero, non a cedimento.' }
+          note: 'La tua scheda gambe standard. Terzo esercizio: leg press, oppure affondi bulgari allo Smith machine (scegli la variante dentro l’esercizio). Stretching a fine seduta.' }
       ] },
     { id: 'tono', builtin: true, name: 'Tonificazione + cardio', lead: 'Dorsali, petto, spalle, gambe e addominali con macchine e manubri, più cardio finale. È la scheda della palestra.',
       sessions: [
@@ -2281,6 +2278,7 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
     applySeeds2();
     applySeeds3();
     applySeeds4();
+    applySeeds5();
   }
   /* una tantum: allenamento già fatto prima di avere la scheda nell'app + inizio del nuovo piano */
   function applySeeds() {
@@ -2300,6 +2298,17 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
     c.rules.sort(function (a, b) { return a.from < b.from ? -1 : a.from > b.from ? 1 : 0; });
     c.u = Date.now();
     state.cfg.seed_m2d1 = { done: true, u: Date.now() };
+    save();
+  }
+  function applySeeds5() {
+    if (!state.cfg || (state.cfg.seed_noC && state.cfg.seed_noC.done)) return;
+    var c = state.cfg.cal;
+    if (c && c.rules) {
+      c.rules.forEach(function (r) { Object.keys(r.map || {}).forEach(function (d) { if (r.map[d] === 'o3') delete r.map[d]; }); });
+      ['ov', 'dn'].forEach(function (k) { Object.keys(c[k] || {}).forEach(function (d) { if (c[k][d] && c[k][d].s === 'o3') delete c[k][d]; }); });
+      c.u = Date.now();
+    }
+    state.cfg.seed_noC = { done: true, u: Date.now() };
     save();
   }
   function applySeeds4() {
@@ -2457,13 +2466,33 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
     for (var i = a.length - 1; i >= 0; i--) if (a[i].t === t) return a[i];
     return null;
   }
+  function isSkip(id) { var sk = state.cfg.skip; return !!(sk && sk.d && sk.d[curDay()] && sk.d[curDay()][id]); }
+  function setSkip(id, on) {
+    var sk = state.cfg.skip && state.cfg.skip.d ? state.cfg.skip : (state.cfg.skip = { d: {} }), t = curDay();
+    if (on) { (sk.d[t] = sk.d[t] || {})[id] = 1; } else if (sk.d[t]) { delete sk.d[t][id]; if (!Object.keys(sk.d[t]).length) delete sk.d[t]; }
+    Object.keys(sk.d).sort().slice(0, -30).forEach(function (d) { delete sk.d[d]; });
+    sk.u = Date.now();
+    save();
+  }
   function exDone(id) {
-    var e = todayEntry(id);
-    return !!e && Object.keys(e.sets).length >= nSets(id);
+    var e = todayEntry(id), n = e ? Object.keys(e.sets).length : 0;
+    return (n > 0 && (n >= nSets(id) || !!e.fin)) || isSkip(id);
+  }
+  function stepSel(id) {
+    if (EXR[id].unit !== 'kg') return '';
+    var cur = stepOf(id), vals = [1, 1.25, 2, 2.5, 4, 5, 10];
+    if (vals.indexOf(cur) < 0) { vals.push(cur); vals.sort(function (a, b) { return a - b; }); }
+    return '<label class="nt"><span>Di quanto sale il peso ogni volta (kg)</span><select class="rsel" data-st="' + id + '">' + vals.map(function (v) {
+      return '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + fmt(v) + ' kg</option>'; }).join('') + '</select></label>';
+  }
+  function stepOf(id) {
+    var x = EXR[id], e = todayEntry(id), alt = (e && e.alt) || getPlan(id).alt || '';
+    if (getPlan(id).st) return getPlan(id).st;
+    return /manubri|dumbbell/i.test(alt) ? 2 : (x.step || 2.5);
   }
   function warmPh(id) {
     var bw = blocksOf(id), w = num(placeholders(id, bw ? bw[0].l : null).v);
-    return { v: isFinite(w) ? fmt(Math.max(0, Math.round(w * 0.5 / 2.5) * 2.5)) : '', r: '8' };
+    return { v: isFinite(w) ? fmt(Math.max(0, Math.round(w * 0.5 / stepOf(id)) * stepOf(id))) : '', r: '8' };
   }
   function descSet(x, s) {
     if (x.unit === 'kg') return fmt(s.v) + ' × ' + s.r;
@@ -2507,7 +2536,7 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
     if (x.unit === 'kg') {
       var w = maxOf(ss, function (s) { return s.v; });
       var all = ss.length >= need && ss.every(function (s) { return s.r >= x.top; });
-      r.v = fmt(all ? w + x.step : w);
+      r.v = fmt(all ? w + stepOf(id) : w);
       r.r = String(all ? x.lo : x.top);
     } else if (x.unit === 'cm' || x.unit === 'sec') {
       r.v = fmt(maxOf(ss, function (s) { return s.v; }));
@@ -2602,20 +2631,26 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
     return s + '</svg>';
   }
 
-  function barChart(wk) {
+  function weekTarget() {
+    var r = ruleFor(todayStr()), n = 0;
+    if (r && r.map) Object.keys(r.map).forEach(function (d) { if (SESS[r.map[d]]) n++; });
+    return n || 3;
+  }
+  function barChart(wk, tg) {
+    tg = tg || 3;
     var W = 320, H = 140, L = 24, R = 10, T = 20, B = 24, n = wk.length;
-    var mx = Math.max(3, maxOf(wk, function (w) { return w.c; }));
+    var mx = Math.max(tg, maxOf(wk, function (w) { return w.c; }));
     var cw = (W - L - R) / n, bw = cw * 0.56;
     function py(v) { return T + (H - T - B) * (1 - v / mx); }
-    var s = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Sedute completate per settimana, obiettivo 3">';
+    var s = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Sedute completate per settimana, obiettivo ' + tg + '">';
     s += '<line class="gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + py(0) + '" y2="' + py(0) + '"/>' +
       '<text class="ct" x="' + (L - 6) + '" y="' + (py(0) + 3) + '" text-anchor="end">0</text>' +
-      '<line class="tg" x1="' + L + '" x2="' + (W - R) + '" y1="' + py(3) + '" y2="' + py(3) + '"/>' +
-      '<text class="ct" x="' + (L - 6) + '" y="' + (py(3) + 3) + '" text-anchor="end">3</text>';
+      '<line class="tg" x1="' + L + '" x2="' + (W - R) + '" y1="' + py(tg) + '" y2="' + py(tg) + '"/>' +
+      '<text class="ct" x="' + (L - 6) + '" y="' + (py(tg) + 3) + '" text-anchor="end">' + tg + '</text>';
     wk.forEach(function (w, i) {
       var x = L + i * cw + (cw - bw) / 2, y = py(w.c), cx = L + i * cw + cw / 2;
       if (w.c > 0) {
-        s += '<rect class="' + (w.c >= 3 ? 'bg' : 'ba') + '" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + (py(0) - y).toFixed(1) + '" rx="3"/>' +
+        s += '<rect class="' + (w.c >= tg ? 'bg' : 'ba') + '" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + (py(0) - y).toFixed(1) + '" rx="3"/>' +
           '<text class="cv" x="' + cx.toFixed(1) + '" y="' + (y - 4).toFixed(1) + '" text-anchor="middle">' + w.c + '</text>';
       }
       s += '<text class="ct" x="' + cx.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + shortDate(w.ws) + '</text>';
@@ -2686,7 +2721,7 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
   }
 
   /* ---------- stato dell'interfaccia (non salvato) ---------- */
-  var flashCal = '', logDate = null, keepLog = false, calM = null, calW = null, calSel = null, asg = null, B = null, libG = 'gambe', libQ = '', libL = '', libN = 12, openEx = {}, draft = {}, warmOn = {}, delAsk = null, flash = '';
+  var flashCal = '', logDate = null, keepLog = false, calM = null, calW = null, calSel = null, asg = null, B = null, libG = 'gambe', libQ = '', libL = '', libN = 12, openEx = {}, optOpen = {}, draft = {}, warmOn = {}, delAsk = null, flash = '';
   var MUTE_KEY = LS + '-mute', BK_KEY = LS + '-bk';
   function lget(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lset(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
@@ -2901,7 +2936,8 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
   function card(id, i) {
     var x = EXR[id], e = todayEntry(id), vn = variantName(id), prev = prevEntry(id), ph = phAny(id), bs = blocksOf(id);
     var ns = nSets(id), nw = x.unit === 'kg' ? nWarm(id) : 0, pf = getPlan(id);
-    var doneN = e ? Object.keys(e.sets).length : 0, all = doneN >= ns, info = '';
+    var doneN = e ? Object.keys(e.sets).length : 0, all = doneN >= ns || (doneN > 0 && !!e.fin), info = '';
+    if (isSkip(id) && !doneN) return '<article class="ex fin" data-done="true"><div class="ex-head"><span class="n">' + (i + 1) + '</span><div class="ex-t"><h3>' + esc(vn) + '</h3><p class="meta">Saltato oggi</p></div><button class="mini" type="button" data-act="unskip:' + id + '">Riapri</button></div></article>';
     if (all && !openEx[id]) {
       return '<article class="ex fin" data-done="true"><div class="ex-head"><span class="n">' + (i + 1) + '</span><div class="ex-t"><h3>' + esc(vn) + '</h3>' +
         '<p class="meta">' + (x.unit === 'none' ? 'Fatto' : bs ? bs.map(function (b) { return b.l + ': ' + blkSets(id, e, b.l).map(function (s) { return descSet(x, s); }).join(' · '); }).join(' | ') : setList(e).map(function (s) { return descSet(x, s); }).join(' · ')) + '</p></div>' +
@@ -2939,7 +2975,7 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
     }
     if (canBlock(id) && ns >= 2 && !all) ctl += '<button class="mini" type="button" data-act="blk:' + id + '">' + (bs ? 'Togli ' + blkNames(id)[1].toLowerCase() : '+ Serie ' + (legSide(id) ? 'a una gamba' : 'a un braccio')) + '</button>';
     if (x.unit === 'reps' && !(e && Object.keys(e.sets).some(function (k) { return e.sets[k].v != null; }))) ctl += '<button class="mini" type="button" data-act="wt:' + id + '">' + (pf.wt ? 'Senza peso' : '+ Aggiungi peso') + '</button>';
-    if (pf.alt || pf.n || pf.w || pf.bk != null || pf.rs != null) ctl += '<button class="mini" type="button" data-act="reset:' + id + '">Ripristina scheda originale</button>';
+    if (pf.alt || pf.n || pf.w || pf.bk != null || pf.rs != null || pf.st != null) ctl += '<button class="mini" type="button" data-act="reset:' + id + '">Ripristina scheda originale</button>';
     if (all) ctl += '<button class="mini" type="button" data-act="close:' + id + '">Comprimi</button>';
     var alts = altList(id), chips = '';
     alts.forEach(function (a, j) { chips += '<button type="button" class="pill" data-alt="' + id + '|' + j + '" aria-pressed="' + (a === vn) + '">' + esc(a) + '</button>'; });
@@ -2950,13 +2986,16 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
       '<button class="btn" type="button" data-act="altcustom:' + id + '">Usa</button></div></div></details>';
     var scheme = x.scheme + restSel(id) + (ns !== x.n ? ' · ora ' + ns + ' serie' : '');
     var noteIn = '<label class="nt"><span>Nota fissa (es. sedile a 4)</span><input id="note-' + id + '" type="text" maxlength="80" autocomplete="off" value="' + esc(pf.note || '') + '" placeholder="Impostazioni della macchina, sensazioni…"></label>';
+    var optBtn = '<button class="mini optb" type="button" data-act="optt:' + id + '" aria-expanded="' + !!optOpen[id] + '">' + (optOpen[id] ? 'Chiudi opzioni' : 'Opzioni') + '</button>';
+    var optBody = optOpen[id] ? stepSel(id) + (ctl ? '<div class="ctl">' + ctl + '</div>' : '') + noteIn : '';
+    var noteLine = !optOpen[id] && pf.note ? '<p class="meta">Nota: ' + esc(pf.note) + '</p>' : '';
     return '<article class="ex" data-done="' + all + '">' +
       '<div class="ex-head"><span class="n">' + (i + 1) + '</span><div class="ex-t"><h3>' + esc(vn) + '</h3>' +
       (vn !== x.name ? '<p class="meta">Al posto di: ' + esc(x.name) + '</p>' : '') +
       '<p class="meta">' + scheme + '</p></div><span class="cnt">' + doneN + '/' + ns + '</span></div>' +
       (x.custom && !x.cue ? '' : techHtml(id, vn)) + altHtml +
       info + '<div class="sets">' + rows + '</div>' +
-      (ctl ? '<div class="ctl">' + ctl + '</div>' : '') + rpeHtml(id, e) + noteIn + '<p class="err" id="err-' + id + '" hidden></p></article>';
+      rpeHtml(id, e) + noteLine + '<div class="ctl">' + optBtn + '</div>' + optBody + '<p class="err" id="err-' + id + '" hidden></p></article>';
   }
 
   function summary(key) {
@@ -2994,6 +3033,23 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
       (ld === t ? '<p class="meta">Per un allenamento passato cambia la data: le serie vengono salvate in quel giorno.</p>'
         : '<p class="note-w">Stai inserendo un allenamento passato: ' + DAYN[wdOf(ld)] + ' ' + dateLabel(ld) + '.</p><button class="mini" type="button" data-act="logday:' + t + ':' + key + '">Torna a oggi</button>') + '</div>';
   }
+  function recapPanel(key) {
+    var s = SESS[key], tot = 0, dn = 0, miss = [], any = false;
+    s.ex.forEach(function (id) {
+      var x = EXR[id], e = todayEntry(id), n = e ? Object.keys(e.sets).length : 0, ns = nSets(id);
+      if (x.unit === 'none') return;
+      tot += ns; dn += Math.min(n, ns);
+      if (n) any = true;
+      if (!exDone(id)) miss.push({ id: id, n: n, ns: ns });
+    });
+    if (!any || !miss.length) return '';
+    return '<div class="panel stack" style="gap:8px;margin-top:12px"><p class="eyebrow">Riepilogo seduta</p><h3>' + dn + ' serie su ' + tot + '</h3>' +
+      '<p class="meta">Se un esercizio non l’hai fatto o ti sei fermato prima, dillo qui: la seduta risulta completa e i dati restano giusti.</p>' +
+      miss.map(function (m) {
+        return '<div class="ctl" style="align-items:center"><span style="flex:1;min-width:0">' + esc(variantName(m.id)) + ' · ' + m.n + '/' + m.ns + '</span>' +
+          (m.n ? '<button class="mini" type="button" data-act="fin:' + m.id + '">Ho finito qui</button>' : '<button class="mini" type="button" data-act="skip:' + m.id + '">Non l’ho fatto</button>') + '</div>';
+      }).join('') + '</div>';
+  }
   function sessionView(key) {
     var s = SESS[key];
     if (!s) return oggiView();
@@ -3015,7 +3071,7 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
       (s.note ? '<p class="sub">' + esc(s.note) + '</p>' : '') + logPanel(key) +
       '<details class="warm"><summary>Riscaldamento · ' + (left ? left + ' passaggi da fare' : 'fatto') + '</summary><ul class="wu">' + wul + '</ul></details>' +
       '<div class="stack">' + s.ex.map(card).join('') + '</div>' +
-      (total && done === total ? summary(key) : '') +
+      (total && done === total ? summary(key) : recapPanel(key)) +
       '<div class="panel" style="margin-top:12px"><h3>Defaticamento</h3><p>' + stretch + '</p></div>';
   }
 
@@ -3187,12 +3243,47 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
     }
   }
 
+  function weekPanel() {
+    var t0 = todayStr(), ws = weekStart(t0), we = addDays(ws, 6), planned = 0, i, doneS, sets = 0, prs = [], stale = [], seen = {};
+    for (i = 0; i < 7; i++) { if (planFor(addDays(ws, i)).s) planned++; }
+    doneS = sessionDays().filter(function (o) { return o.t >= ws && o.t <= we; }).length;
+    Object.keys(state.ex).forEach(function (id) {
+      var x = EXR[id];
+      if (!x || x.unit === 'none') return;
+      var arr = state.ex[id] || [], best = {}, old = {};
+      arr.forEach(function (e) {
+        var inW = e.t >= ws && e.t <= we, vn = entryVariant(e, id);
+        if (inW) sets += Object.keys(e.sets).length;
+        if (x.unit !== 'kg') return;
+        setList(e).forEach(function (q) {
+          if (!(q.v > 0)) return;
+          var k = vn + '|' + (q.b || '');
+          if (inW) best[k] = Math.max(best[k] || 0, q.v); else if (e.t < ws) old[k] = Math.max(old[k] || 0, q.v);
+        });
+      });
+      Object.keys(best).forEach(function (k) { if (old[k] && best[k] > old[k]) prs.push(esc(k.split('|')[0]) + (k.split('|')[1] ? ' · ' + esc(k.split('|')[1]) : '') + ': ' + fmt(best[k]) + ' kg (prima ' + fmt(old[k]) + ')'); });
+    });
+    var sc = schedaById(activeSc());
+    if (sc) sc.sessions.forEach(function (ss) {
+      var q = SESS[ss.k];
+      if (q) q.ex.forEach(function (id) {
+        if (seen[id] || !EXR[id] || EXR[id].unit === 'none') return;
+        seen[id] = 1;
+        var arr = state.ex[id] || [], last = arr.length ? arr[arr.length - 1].t : null;
+        if (last && last < addDays(t0, -14)) stale.push(esc(EXR[id].name) + ' (ultima volta ' + dateLabel(last) + ')');
+      });
+    });
+    return '<div class="panel stack" style="gap:8px"><h3>Questa settimana</h3>' +
+      '<p><b>' + doneS + '</b> sedute su <b>' + planned + '</b> previste · <b>' + sets + '</b> serie registrate</p>' +
+      (prs.length ? '<p class="note-g"><b>Record della settimana:</b><br>' + prs.join('<br>') + '</p>' : '<p class="meta">Nessun record questa settimana, per ora.</p>') +
+      (stale.length ? '<p class="note-w"><b>Fermi da più di 2 settimane:</b><br>' + stale.slice(0, 5).join('<br>') + '</p>' : '') + '</div>';
+  }
   function progView() {
-    var wk = weeksData();
-    return '<h2>Progressi</h2><p class="sub">Misura salto, peso e circonferenze adesso, poi ripeti ogni 4 settimane.</p>' +
-      '<div class="stack">' +
-      '<div class="panel"><h3>Sedute per settimana</h3>' + barChart(wk) +
-      '<p class="meta">Una seduta conta quando completi almeno metà degli esercizi. La linea tratteggiata è l’obiettivo di 3.</p></div>' +
+    var wk = weeksData(), tg = weekTarget();
+    return '<h2>Progressi</h2><p class="sub">Come sta andando la settimana e come stai crescendo.</p>' +
+      '<div class="stack">' + weekPanel() +
+      '<div class="panel"><h3>Sedute per settimana</h3>' + barChart(wk, tg) +
+      '<p class="meta">Una seduta conta quando completi almeno metà degli esercizi. La linea tratteggiata è l’obiettivo di ' + tg + '.</p></div>' +
       dunkPanel() + TESTS.map(testCard).join('') + loadsPanel() + recordsPanel() + volPanel() + painPanel() + fxPanel() + backupPanel() + '</div>';
   }
 
@@ -3602,6 +3693,26 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
   }
 
   /* ---------- interazioni ---------- */
+  var pendOdd = null;
+  function med(a) { a = a.slice().sort(function (p, q) { return p - q; }); var m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; }
+  function oddSet(id, x, o, label) {
+    var ref = [], cur = todayEntry(id), src = 'le altre serie';
+    function take(e) {
+      Object.keys(e.sets).forEach(function (k) { var q = e.sets[k]; if ((q.b || null) === (label || null)) ref.push(q); });
+    }
+    if (cur) take(cur);
+    if (!ref.length) {
+      var h = (state.ex[id] || []).filter(function (z) { return z.t < todayStr(); });
+      if (h.length) { take(h[h.length - 1]); src = 'l’ultima volta'; }
+    }
+    if (!ref.length) return null;
+    var key = id + '|' + (o.v == null ? '' : o.v) + '|' + (o.r == null ? '' : o.r), msg = '';
+    var vs = ref.filter(function (q) { return q.v != null && q.v > 0; }).map(function (q) { return q.v; });
+    var rs = ref.filter(function (q) { return q.r != null; }).map(function (q) { return q.r; });
+    if (x.unit === 'kg' && o.v > 0 && vs.length) { var mv = med(vs); if (o.v > mv * 1.4 || o.v < mv * 0.6) msg = 'Con ' + src + ' eri a ' + fmt(mv) + ' kg: ' + fmt(o.v) + ' kg è giusto?'; }
+    if (!msg && o.r != null && rs.length) { var mr = med(rs); if (o.r > Math.max(mr * 2, mr + 8)) msg = 'Con ' + src + ' facevi ' + fmt(mr) + ' ripetizioni: ' + o.r + ' è giusto?'; }
+    return msg ? { key: key, msg: msg + ' Se sì, tocca di nuovo la spunta.' } : null;
+  }
   function checkSet(x, o, id) {
     if (o.v != null && x.unit === 'kg' && o.v > 500) return 'Il peso (' + fmt(o.v) + ' kg) sembra troppo alto. Hai scritto peso e ripetizioni insieme?';
     if (o.v != null && x.unit === 'cm' && o.v > 400) return 'Il valore (' + fmt(o.v) + ' cm) sembra troppo alto.';
@@ -3678,6 +3789,11 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
     if (bad) return showErr(id, bad);
     var bsT = warm ? null : blocksOf(id);
     if (bsT) o.b = blockAt(bsT, parseInt(idx, 10));
+    if (!warm) {
+      var odd = oddSet(id, x, o, o.b);
+      if (odd && pendOdd !== odd.key) { pendOdd = odd.key; return showErr(id, odd.msg); }
+    }
+    pendOdd = null;
     e = getEntry(id);
     stamp(e, id);
     delete draft[id + ':' + key];
@@ -3763,7 +3879,7 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
       else if (act === 'rmset') { n = nSets(id); var bl = blocksOf(id); if (n > 1 && !(e && e.sets[n - 1]) && (!bl || bl[bl.length - 1].n > 1)) p.n = n - 1; }
       else if (act === 'addwarm') p.w = Math.min(3, nWarm(id) + 1);
       else if (act === 'rmwarm') { w = nWarm(id); if (w > 0 && !(e && e.warm && e.warm[w - 1])) p.w = w - 1; }
-      else { delete p.alt; delete p.n; delete p.w; delete p.bk; delete p.rs; if (e) delete e.alt; }
+      else { delete p.alt; delete p.n; delete p.w; delete p.bk; delete p.rs; delete p.st; if (e) delete e.alt; }
       save(); render(); return;
     }
     if (act === 'rsd') { p = editPlan(id); p.rs = Math.max(0, Math.min(600, restOf(id) + parseInt(extra, 10))); save(); render(); return; }
@@ -3788,6 +3904,10 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
     if (act === 'lgrp') { libG = id; libQ = ''; libN = 12; return render(); }
     if (act === 'llv') { libL = id === 'x' ? '' : id; libN = 12; return render(); }
     if (act === 'lmore') { libN += 12; return render(); }
+    if (act === 'optt') { if (optOpen[id]) delete optOpen[id]; else optOpen[id] = true; return render(); }
+    if (act === 'fin') { var ef = todayEntry(id); if (ef) { ef.fin = 1; save(); } return render(); }
+    if (act === 'skip') { setSkip(id, true); return render(); }
+    if (act === 'unskip') { setSkip(id, false); return render(); }
     if (act === 'open') { openEx[id] = true; return render(); }
     if (act === 'close') { delete openEx[id]; return render(); }
     if (act === 'rpe') {
@@ -4000,6 +4120,7 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
   view.addEventListener('change', function (ev) {
     var f = ev.target;
     if (!f) return;
+    if (f.dataset && f.dataset.st) { editPlan(f.dataset.st).st = parseFloat(f.value); save(); return render(); }
     if (f.dataset && f.dataset.rs) { editPlan(f.dataset.rs).rs = parseInt(f.value, 10); save(); return render(); }
     if (f.id === 'fx-day') { fxT = f.value; fxAsk = null; return render(); }
     if (f.id === 'logd') { logDate = f.value && f.value < todayStr() ? f.value : null; return render(); }
