@@ -3168,7 +3168,7 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
       '<div class="stack">' + weekPanel() +
       '<div class="panel"><h3>Sedute per settimana</h3>' + barChart(wk, tg) +
       '<p class="meta">Una seduta conta quando completi almeno metà degli esercizi. La linea tratteggiata è l’obiettivo di ' + tg + '.</p></div>' +
-      dunkPanel() + TESTS.map(testCard).join('') + loadsPanel() + recordsPanel() + volPanel() + painPanel() + fxPanel() + backupPanel() + '</div>';
+      TESTS.filter(function (t) { return t.id !== 'reach' && t.id !== 'cmj' && t.id !== 'broad'; }).map(testCard).join('') + loadsPanel() + recordsPanel() + volPanel() + painPanel() + fxPanel() + backupPanel() + '</div>';
   }
 
   /* ---------- GUIDA ---------- */
