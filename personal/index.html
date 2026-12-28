@@ -3411,7 +3411,10 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
       var fx = calGet().fixed && calGet().fixed[String(d)];
       return '<label>' + DAYN[d] + (fx ? ' (' + (EVT[fx] || 'impegno').toLowerCase() + ')' : '') + '<select name="d' + d + '">' + opts + '</select></label>';
     }).join('');
-    return '<form data-cal="asg" data-sc="' + sc.id + '" class="log asg"><p class="meta" style="flex:1 1 100%">Scegli che seduta fare in ogni giorno e da quando usare questa scheda. I giorni passati non cambiano.</p>' + rows +
+    var cur = ruleFor(todayStr()), curPer = cur && cur.sc === sc.id && cur.per ? cur.per : 0, po = '<option value="0">Giorni fissi: scelgo qui sotto</option>';
+    for (var q = 1; q <= 6; q++) po += '<option value="' + q + '"' + (curPer === q ? ' selected' : '') + '>' + q + (q === 1 ? ' volta' : ' volte') + ' a settimana, giorni liberi</option>';
+    return '<form data-cal="asg" data-sc="' + sc.id + '" class="log asg"><p class="meta" style="flex:1 1 100%">Scegli quante volte ti alleni. Con i giorni liberi le sedute si alternano (A, B, A, B…) e decidi tu quando farle. Con i giorni fissi scegli che seduta fare in ogni giorno. I giorni passati non cambiano.</p>' +
+      '<label style="flex:1 1 100%">Frequenza<select name="per">' + po + '</select></label>' + rows +
       '<label style="flex:1 1 100%">Da quando<input name="from" type="date" value="' + esc(asg.from) + '"></label>' +
       '<button class="btn" type="submit">Usa questa scheda</button><button class="btn alt" type="button" data-act="asgcancel:x">Annulla</button></form>';
   }
@@ -3423,7 +3426,7 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
         '<p class="meta">' + n + (n === 1 ? ' seduta' : ' sedute') + ' · ' + exCountOf(sc) + ' esercizi</p>' +
         '<ul class="plain">' + sc.sessions.map(function (s, i) { return '<li><a href="#scheda-' + s.k + '" style="color:var(--accent);font-weight:600">' + esc((s.letter || String.fromCharCode(65 + i)) + ' · ' + (s.title || '')) + '</a></li>'; }).join('') + '</ul><p class="meta">Tocca una seduta per vederla, senza attivarla.</p>' +
         (sc.lead ? '<p class="meta">' + esc(sc.lead) + '</p>' : '') + '<div class="ctl">';
-      h += '<button class="mini" type="button" data-act="use:' + sc.id + '">Usa dal…</button><button class="mini" type="button" data-act="dup:' + sc.id + '">Duplica</button>';
+      h += '<button class="mini" type="button" data-act="use:' + sc.id + '">Giorni e frequenza…</button><button class="mini" type="button" data-act="dup:' + sc.id + '">Duplica</button>';
       {
         if (!sc.builtin) h += '<button class="mini" type="button" data-act="edit:' + sc.id + '">Modifica</button>';
         h += delAsk === sc.id ? '<button class="mini danger" type="button" data-act="delyes:' + sc.id + '">Sì, elimina</button><button class="mini" type="button" data-act="delno:x">No</button>'
@@ -4117,10 +4120,12 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
     if (kind === 'asg') {
       var from = f.elements.from.value || todayStr(), map = {}, any = false;
       WD_ORDER.forEach(function (d) { var val = f.elements['d' + d].value; if (val) { map[String(d)] = val; any = true; } });
-      if (!any) { flash = 'Scegli almeno un giorno di allenamento.'; return render(); }
-      var c3 = calEdit();
+      var per = parseInt(f.elements.per.value, 10) || 0;
+      if (!per && !any) { flash = 'Scegli almeno un giorno di allenamento.'; return render(); }
+      var c3 = calEdit(), nr = { from: from, sc: f.dataset.sc, map: map };
+      if (per) { nr.map = {}; nr.per = per; nr.rot = schedaById(f.dataset.sc).sessions.map(function (x) { return x.k; }).filter(function (k) { return SESS[k]; }); }
       c3.rules = c3.rules.filter(function (r) { return r.from !== from; });
-      c3.rules.push({ from: from, sc: f.dataset.sc, map: map });
+      c3.rules.push(nr);
       c3.rules.sort(function (a, b) { return a.from < b.from ? -1 : a.from > b.from ? 1 : 0; });
       asg = null;
       flash = 'Fatto: dal ' + dateLabel(from) + ' usi «' + schedaById(f.dataset.sc).name + '».';
@@ -4244,6 +4249,6 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
   }).catch(function () {});
 })();
 </script>
-<script>var BUILD='20261228-1';if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(r){try{r.update()}catch(e){}}).catch(function(){});
+<script>var BUILD='20261228-2';if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(r){try{r.update()}catch(e){}}).catch(function(){});
 /* controllo versione: se online e la pagina sul server è più nuova, ricarica una volta */
 try{fetch(location.pathname.replace(/[^\/]*$/,'')+'index.html?c='+Date.now(),{cache:'no-store'}).then(function(x){return x.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD){var k='upd-'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');location.replace(location.pathname+'?v='+m[1])}}}).catch(function(){})}catch(e){}})}</script></body></html>
