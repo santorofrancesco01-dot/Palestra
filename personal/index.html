@@ -279,7 +279,7 @@ ul.pl li{display:flex;justify-content:space-between;gap:8px;align-items:center}
       <path d="M95 10 H125"/>
       <circle cx="110" cy="24" r="8"/>
     </svg>
-    <p class="eyebrow">Guardia · 178 cm · 69 kg</p>
+    <p class="eyebrow">178 cm · 69 kg</p>
     <h1 id="h1">Scheda Guardia</h1>
     <p class="lead" id="lead">Salto, esplosività e forza, con macchine per spalle, petto e gambe. Tre sedute a settimana.</p>
   </header>
@@ -456,13 +456,13 @@ window.addEventListener("error",function(e){var v=document.getElementById("view"
           ex: ['cmj', 'broad', 'skater', 'sprint', 'hip', 'rope', 'calf', 'mob', 'bike'],
           note: 'Qui conta la qualità: ferma le serie appena perdi velocità o altezza e recupera bene tra uno scatto e l’altro.' }
       ] },
-    { id: 'obiettivo', builtin: true, name: 'Piano 12 mesi · Fase 1', lead: 'Schiacciare in partita e avere un fisico atletico e definito. Fase 1 di 4 settimane (tecnica e base, la quarta è più leggera). Due sedute a settimana: A parte alta (Massa 2), B gambe.',
+    { id: 'obiettivo', builtin: true, name: 'Piano 12 mesi · Fase 1', lead: 'Schiacciare in partita e avere un fisico atletico e definito. Fase 1 di 4 settimane (tecnica e base, la quarta è più leggera). Tre sedute a settimana, nei giorni che scegli tu: A parte alta (Massa 2) e B gambe si alternano (A, B, A e poi B, A, B).',
       sessions: [
-        { k: 'o2', letter: 'A', title: 'Massa 2 · parte alta', wd: [1], mins: '60-70 minuti', warm: 'upper',
+        { k: 'o2', letter: 'A', title: 'Massa 2 · parte alta', wd: [], mins: '60-70 minuti', warm: 'upper',
           ex: ['g_bike', { id: 'bench', n: 4, lo: 8, top: 8, rs: 50 }, { id: 'l_croci-con-manubri', n: 3, lo: 10, top: 10, rs: 50 }, { id: 'lat', n: 4, lo: 8, top: 8, rs: 50 }, { id: 'pulley', n: 3, lo: 10, top: 10, rs: 50 },
                { id: 'shp', n: 4, lo: 8, top: 8, rs: 50 }, { id: 'l_curl-con-bilanciere', n: 4, lo: 10, top: 10, rs: 50 }, { id: 'l_french-press', n: 4, lo: 10, top: 10, rs: 50 }, { id: 'crunch', n: 5, lo: 15, top: 25, rs: 50 }, 'm_cardio'],
           note: 'Scheda della palestra (Massa 2, giorno 1). Recupero 50 secondi tra le serie. Il bilanciere si può sostituire con i manubri: scegli la variante dentro l’esercizio.' },
-        { k: 'o1', letter: 'B', title: 'Gambe', wd: [4], mins: '65-75 minuti', warm: 'jump',
+        { k: 'o1', letter: 'B', title: 'Gambe', wd: [], mins: '65-75 minuti', warm: 'jump',
           ex: ['b_belt', { id: 'legext', n: 4, lo: 8, top: 8, rs: 60 }, { id: 'l_leg-press', n: 3, lo: 10, top: 10, rs: 90 }, { id: 'rdl', n: 3, lo: 10, top: 10, rs: 90 }, { id: 'legcurl', n: 4, lo: 8, top: 8, rs: 60 },
                { id: 'hip', n: 4, lo: 10, top: 10, rs: 90 }, { id: 'calf', n: 4, lo: 10, top: 10, rs: 60 }],
           note: 'La tua scheda gambe standard. Terzo esercizio: leg press, oppure affondi bulgari allo Smith machine (scegli la variante dentro l’esercizio). Stretching a fine seduta.' }
@@ -2292,6 +2292,7 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
     applySeeds3();
     applySeeds4();
     applySeeds5();
+    applySeeds6();
   }
   /* una tantum: allenamento già fatto prima di avere la scheda nell'app + inizio del nuovo piano */
   function applySeeds() {
@@ -2322,6 +2323,18 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
       c.u = Date.now();
     }
     state.cfg.seed_noC = { done: true, u: Date.now() };
+    save();
+  }
+  function applySeeds6() {
+    if (!state.cfg || (state.cfg.seed_tre && state.cfg.seed_tre.done)) return;
+    var c = state.cfg.cal;
+    if (c && c.rules) {
+      c.rules = c.rules.filter(function (r) { return r.from !== '2026-12-28'; });
+      c.rules.push({ from: '2026-12-28', sc: 'obiettivo', map: {}, rot: ['o2', 'o1'], per: 3 });
+      c.rules.sort(function (a, b) { return a.from < b.from ? -1 : a.from > b.from ? 1 : 0; });
+      c.u = Date.now();
+    }
+    state.cfg.seed_tre = { done: true, u: Date.now() };
     save();
   }
   function applySeeds4() {
@@ -2379,10 +2392,19 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
     rs.forEach(function (x) { if (x.from <= t) r = x; });
     return r || rs[0] || null;
   }
+  /* settimana senza giorni fissi: la seduta di oggi è quella che segue l'ultima fatta (A, B, A, B…) */
+  function rotNext(t, r) {
+    var sd = sessionDays().filter(function (o) { return r.rot.indexOf(o.s) >= 0 && o.t <= t; }).sort(function (a, b) { return a.t < b.t ? -1 : a.t > b.t ? 1 : 0; }), i, last = null;
+    for (i = sd.length - 1; i >= 0; i--) { if (sd[i].t === t) return sd[i].s; last = sd[i].s; break; }
+    var j = last ? r.rot.indexOf(last) : -1;
+    return r.rot[(j + 1) % r.rot.length];
+  }
+  function perOf(t) { var r = ruleFor(t); return r && r.per ? r.per : 0; }
   function planFor(t) {
     var c = calGet(), o = c.ov && c.ov[t], r = ruleFor(t), wd = wdOf(t);
     if (o && o.s && o.s !== 'auto') return { s: o.s === 'rest' ? null : (SESS[o.s] ? o.s : null), sc: r && r.sc, moved: true, rest: o.s === 'rest' };
     var k = r && r.map ? r.map[String(wd)] : null;
+    if (!k && r && r.rot && t === todayStr()) { var ev0 = eventFor(t); if (!ev0 || (ev0.t !== 'game' && ev0.t !== 'team')) k = rotNext(t, r); }
     return { s: k && SESS[k] ? k : null, sc: r && r.sc, moved: false, rest: false };
   }
   function eventFor(t) {
@@ -2647,7 +2669,7 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
   function weekTarget() {
     var r = ruleFor(todayStr()), n = 0;
     if (r && r.map) Object.keys(r.map).forEach(function (d) { if (SESS[r.map[d]]) n++; });
-    return n || 3;
+    return (r && r.per) || n || 3;
   }
   function barChart(wk, tg) {
     tg = tg || 3;
@@ -2786,6 +2808,7 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
     var t = todayStr(), p = planFor(t), ev = eventFor(t), sc = schedaById(activeSc()), cur = weekStart(t), dk = {}, planned = 0, i;
     sessionDays().forEach(function (o) { if (weekStart(o.t) === cur) dk[o.t + o.s] = 1; });
     for (i = 0; i < 7; i++) if (planFor(addDays(cur, i)).s) planned++;
+    planned = Math.max(planned, perOf(cur));
     if (!allSchede().length) return '<h2>' + DAYN[wdOf(t)] + ' ' + dateLabel(t) + '</h2><p class="sub">Benvenuto</p><div class="panel stack" style="gap:10px"><h3>Crea la tua prima scheda</h3><p>Non hai ancora nessuna scheda. Creala scegliendo gli esercizi dalla libreria, poi sceglierai i giorni dal calendario.</p><button class="btn" type="button" data-act="new:x">+ Nuova scheda</button></div>';
     var count = Object.keys(dk).length, h = '<h2>' + DAYN[wdOf(t)] + ' ' + dateLabel(t) + '</h2><p class="sub">' + esc(sc ? sc.name : '') + '</p>', warn = '';
     for (i = 0; i <= 2; i++) {
@@ -3259,6 +3282,7 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
   function weekPanel() {
     var t0 = todayStr(), ws = weekStart(t0), we = addDays(ws, 6), planned = 0, i, doneS, sets = 0, prs = [], stale = [], seen = {};
     for (i = 0; i < 7; i++) { if (planFor(addDays(ws, i)).s) planned++; }
+    planned = Math.max(planned, perOf(ws));
     doneS = sessionDays().filter(function (o) { return o.t >= ws && o.t <= we; }).length;
     Object.keys(state.ex).forEach(function (id) {
       var x = EXR[id];
@@ -4220,6 +4244,6 @@ X('Stretching flessori dell’anca', 'cardio', 'b', '', ['quadricipiti'], ['addo
   }).catch(function () {});
 })();
 </script>
-<script>var BUILD='20261226-4';if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(r){try{r.update()}catch(e){}}).catch(function(){});
+<script>var BUILD='20261228-1';if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(r){try{r.update()}catch(e){}}).catch(function(){});
 /* controllo versione: se online e la pagina sul server è più nuova, ricarica una volta */
 try{fetch(location.pathname.replace(/[^\/]*$/,'')+'index.html?c='+Date.now(),{cache:'no-store'}).then(function(x){return x.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD){var k='upd-'+m[1];if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');location.replace(location.pathname+'?v='+m[1])}}}).catch(function(){})}catch(e){}})}</script></body></html>
